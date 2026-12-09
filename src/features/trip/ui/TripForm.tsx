@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import type { UpdateTripResult } from "../application/tripUseCases";
 import {
   MAX_DESTINATIONS,
@@ -28,8 +28,12 @@ type TripFormProps = {
   onSaved: (trip: Trip) => void;
 };
 
-/** One destination on the form. Saved destinations keep their id and start with their values. */
-type DestinationRow = { id: string; saved?: Destination };
+/**
+ * One destination on the form. `key` names its fields and is the same on the server and in the browser, so the page
+ * hydrates. `id` is the destination's id: saved destinations keep theirs, new ones get one when the visitor saves.
+ */
+type DestinationRow = { key: string; id?: string; saved?: Destination };
+type RowWithId = DestinationRow & { id: string };
 
 type FormErrors = Omit<TripValidationErrors, "destinations"> & {
   destinations: Record<string, DestinationErrors>;
@@ -41,8 +45,8 @@ const NOT_SAVED_ANY_MORE = "This trip isn't saved in this browser any more.";
 const OUTLINE_BUTTON =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-border px-4 font-medium disabled:opacity-60";
 
-function fieldName(field: DestinationField, rowId: string) {
-  return `${field}-${rowId}`;
+function fieldName(field: DestinationField, rowKey: string) {
+  return `${field}-${rowKey}`;
 }
 
 /** Row 1 keeps the plain labels; later rows are numbered, for example "Destination 2". */
@@ -51,26 +55,26 @@ function rowLabel(label: string, rowIndex: number) {
 }
 
 /** Dates are typed as dd/mm/yyyy. The domain only ever receives ISO dates, or "" when the text can't be read. */
-function readForm(form: HTMLFormElement, rows: readonly DestinationRow[]) {
+function readForm(form: HTMLFormElement, rows: readonly RowWithId[]) {
   const data = new FormData(form);
   const text = (name: string) => String(data.get(name) ?? "").trim();
   // Wrongly formatted dates need a format hint, not the domain's "Enter a date".
   const formatErrors: Record<string, DestinationErrors> = {};
-  const readDate = (field: DestinationField, rowId: string) => {
-    const typed = text(fieldName(field, rowId));
+  const readDate = (field: DestinationField, row: RowWithId) => {
+    const typed = text(fieldName(field, row.key));
     const isoDate = parseDayMonthYear(typed);
     if (isoDate === null && typed !== "") {
-      formatErrors[rowId] = { ...formatErrors[rowId], [field]: DATE_FORMAT_ERROR };
+      formatErrors[row.id] = { ...formatErrors[row.id], [field]: DATE_FORMAT_ERROR };
     }
     return isoDate ?? "";
   };
   const draft: TripDraft = {
     name: text("name"),
-    destinations: rows.map(({ id }) => ({
-      id,
-      city: text(fieldName("city", id)),
-      startDate: readDate("startDate", id),
-      endDate: readDate("endDate", id),
+    destinations: rows.map((row) => ({
+      id: row.id,
+      city: text(fieldName("city", row.key)),
+      startDate: readDate("startDate", row),
+      endDate: readDate("endDate", row),
     })),
   };
   return { draft, formatErrors };
@@ -87,22 +91,31 @@ function withFormatErrors(errors: TripValidationErrors, formatErrors: Record<str
 export function TripForm({ initialTrip, submitLabel, cancelHref, newDestinationId, onSave, onSaved }: TripFormProps) {
   const [rows, setRows] = useState<DestinationRow[]>(() =>
     initialTrip
-      ? initialTrip.destinations.map((destination) => ({ id: destination.id, saved: destination }))
-      : [{ id: newDestinationId() }],
+      ? initialTrip.destinations.map((destination) => ({ key: destination.id, id: destination.id, saved: destination }))
+      : [{ key: "new-0" }],
   );
-  const [addedRowId, setAddedRowId] = useState<string | null>(null);
+  const addedRows = useRef(0);
+  const [addedRowKey, setAddedRowKey] = useState<string | null>(null);
   const [errors, setErrors] = useState<FormErrors>(NO_ERRORS);
   const [saveProblem, setSaveProblem] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   function addRow() {
-    const id = newDestinationId();
-    setRows((current) => [...current, { id }]);
-    setAddedRowId(id);
+    addedRows.current += 1;
+    const key = `new-${addedRows.current}`;
+    setRows((current) => [...current, { key }]);
+    setAddedRowKey(key);
   }
 
-  function removeRow(rowId: string) {
-    setRows((current) => current.filter((row) => row.id !== rowId));
+  function removeRow(rowKey: string) {
+    setRows((current) => current.filter((row) => row.key !== rowKey));
+  }
+
+  /** New destinations get their id on the first save, and keep it if that save is refused. */
+  function rowsWithIds(): RowWithId[] {
+    const withIds = rows.map((row) => ({ ...row, id: row.id ?? newDestinationId() }));
+    setRows(withIds);
+    return withIds;
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -112,7 +125,7 @@ export function TripForm({ initialTrip, submitLabel, cancelHref, newDestinationI
     setSaveProblem(null);
     setErrors(NO_ERRORS);
     try {
-      const { draft, formatErrors } = readForm(event.currentTarget, rows);
+      const { draft, formatErrors } = readForm(event.currentTarget, rowsWithIds());
       const result = await onSave(draft);
       if (result.ok) {
         onSaved(result.trip);
@@ -143,26 +156,26 @@ export function TripForm({ initialTrip, submitLabel, cancelHref, newDestinationI
         error={errors.name}
       />
       {rows.map((row, rowIndex) => {
-        const rowErrors = errors.destinations[row.id] ?? {};
+        const rowErrors = (row.id && errors.destinations[row.id]) || {};
         return (
-          <div key={row.id} className="grid gap-5 rounded-xl border border-border p-4 sm:grid-cols-2">
+          <div key={row.key} className="grid gap-5 rounded-xl border border-border p-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <TextField
-                name={fieldName("city", row.id)}
+                name={fieldName("city", row.key)}
                 label={rowLabel("Destination", rowIndex)}
                 defaultValue={row.saved?.city}
                 error={rowErrors.city}
-                autoFocus={row.id === addedRowId}
+                autoFocus={row.key === addedRowKey}
               />
             </div>
             <DateField
-              name={fieldName("startDate", row.id)}
+              name={fieldName("startDate", row.key)}
               label={rowLabel("Start date", rowIndex)}
               defaultValue={row.saved?.startDate}
               error={rowErrors.startDate}
             />
             <DateField
-              name={fieldName("endDate", row.id)}
+              name={fieldName("endDate", row.key)}
               label={rowLabel("End date", rowIndex)}
               defaultValue={row.saved?.endDate}
               error={rowErrors.endDate}
@@ -170,7 +183,7 @@ export function TripForm({ initialTrip, submitLabel, cancelHref, newDestinationI
             {rows.length > 1 && (
               <button
                 type="button"
-                onClick={() => removeRow(row.id)}
+                onClick={() => removeRow(row.key)}
                 aria-label={`Remove destination ${rowIndex + 1}`}
                 className="link min-h-11 justify-self-start"
               >

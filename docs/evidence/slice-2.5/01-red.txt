@@ -96,3 +96,8 @@ TypeError: Cannot read properties of undefined (reading 'trim')
 TestingLibraryElementError: Found a label with the text of: Trip name, however the element associated with this label (<input />) is non-labellable [https://html.spec.whatwg.org/multipage/forms.html#category-label]. If you really need to label a <input />, you can use aria-label or aria-labelledby instead.
  ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
       Tests  1 failed | 16 skipped (17)
+### server render and id creation (red)
+     × renders the same markup on the server every time, so the page hydrates 13ms
+     × creates destination ids only when saving, once per destination 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 17 passed (19)

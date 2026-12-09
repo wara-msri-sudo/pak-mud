@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { InMemoryTripRepository } from "../adapters/inMemoryTripRepository";
 import { TripStorageError, type TripRepository } from "../application/tripRepository";
@@ -273,6 +274,44 @@ describe("TripForm", () => {
       ]);
       expect(updated.createdAt).toBe(CREATED_AT);
     });
+  });
+
+  it("renders the same markup on the server every time, so the page hydrates", () => {
+    const randomIds = () => Math.random().toString(36);
+    const page = () =>
+      renderToString(
+        <TripForm submitLabel="Create trip" cancelHref="/trips" newDestinationId={randomIds} onSave={vi.fn()} onSaved={vi.fn()} />,
+      );
+
+    expect(page()).toBe(page());
+  });
+
+  it("creates destination ids only when saving, once per destination", async () => {
+    const newDestinationId = vi.fn(destinationIds());
+    const repository = new InMemoryTripRepository();
+    render(
+      <TripForm
+        submitLabel="Create trip"
+        cancelHref="/trips"
+        newDestinationId={newDestinationId}
+        onSave={(draft) => addTrip(repository, draft, clock)}
+        onSaved={vi.fn()}
+      />,
+    );
+    addDestination();
+    expect(newDestinationId).not.toHaveBeenCalled();
+
+    fillForm({ name: "", ...chiangMai });
+    fillDestination(2, pai);
+    submit();
+    await screen.findByText("Enter a trip name");
+    fireEvent.change(screen.getByLabelText("Trip name"), { target: { value: "Northern loop" } });
+    submit();
+
+    await vi.waitFor(async () => expect(await repository.list()).toHaveLength(1));
+    expect(newDestinationId).toHaveBeenCalledTimes(2);
+    const [saved] = await repository.list();
+    expect(saved.destinations.map((destination) => destination.id)).toEqual(["d-1", "d-2"]);
   });
 
   it("keeps each label on its own field when another form with the same destinations is on the page", () => {
