@@ -167,14 +167,14 @@ Run Part A, then Part B, then decide the outcome. Verification checks the real a
 1. **LAUNCH:** start the app with the project's real startup command. Wait for readiness.
 2. **DOCTOR:** check health and required access (database, env vars, secrets, ports, credentials, tools). If something required is missing, stop: BLOCKED.
 3. **DRIVE:** exercise the changed behavior through the real surface (UI, CLI or API), following the actual user journey.
-4. **EVIDENCE:** capture outputs and artifacts (command output, responses, logs, screenshots, profiles). Save to files, note the paths.
+4. **EVIDENCE:** capture outputs and artifacts as text (command output, responses, logs, page text, profiles). Save to files, note the paths. Do not commit screenshots or other images: they bloat the repo. Look at the page yourself while verifying, then write down what you saw.
 5. **CLEANUP:** stop processes you started, delete temporary data you created.
 
 Match the proof to the change:
 
 | Change touches | Proof required |
 |---|---|
-| UI | Completed user journey, before and after screenshots |
+| UI | Completed user journey, written as text: page text or headings seen at each step, layout checks (e.g. scrollWidth vs clientWidth), console errors, light/dark checked |
 | CLI | Command run and exit status |
 | API | Request and response, status codes, error cases |
 | Storage | Read-back of the stored value |
@@ -279,7 +279,7 @@ story_and_criteria:   <story + each acceptance criterion, PASS/FAIL>
 definition_of_done:   <checklist with status>
 diff:                 <summary or patch>
 commands_results:     <what was run and key output>
-evidence_paths:       <logs, screenshots, profiles>
+evidence_paths:       <logs, page-text records, profiles>
 simplification:       <what was cleaned up in B1>
 mutation:             <tool or manual, mutants run / killed / survived, equivalent ones with reason>
 idempotency:          <suite run twice result, double-run operations tested>

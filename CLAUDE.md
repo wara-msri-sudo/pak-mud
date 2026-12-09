@@ -39,7 +39,7 @@ Next.js agent notes: @AGENTS.md
 - Migration test and rollback: trips v1 -> v2 in `localStorageTripRepository.test.ts` (decision 0010, rollback notes there). A schema change bumps `schemaVersion` and must add a migration test.
 
 ## Verification surface
-- UI in the browser, driven with Playwright (Chromium). Screenshots go to `docs/evidence/<slice>/`.
+- UI in the browser, driven with Playwright (Chromium). Evidence goes to `docs/evidence/<slice>/` as text only, no screenshots or images (keeps the repo small; `.gitignore` blocks them).
 - Required access: none (no secrets, no backend). Real search needs `nominatim.openstreetmap.org` allowed in the environment's network settings. E2E tests intercept it.
 
 ## Conventions

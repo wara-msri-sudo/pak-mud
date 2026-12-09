@@ -5,11 +5,11 @@ Branch `slice-2.5-multi-city`. Contract, decisions D1–D4 and the build plan we
 ## Acceptance criteria
 | AC | Evidence | Result |
 |---|---|---|
-| 1. Create a trip with one or more destinations, sorted by start date | `trip.test.ts` (creates, sorts), `TripForm.test.tsx` (one city, second destination), e2e "plans a trip with several cities", `*-3-list-multi-city.png` | PASS |
-| 2. Overlaps rejected on the right destination; gaps allowed | `trip.test.ts` (same-day overlap, any entry order, next day, gap), `TripForm.test.tsx` (overlap next to the row), e2e "overlapping destinations", `*-2-new-trip-overlap-error.png` | PASS |
-| 3. Add, edit and remove destinations, also on a saved trip | `TripForm.test.tsx` (add, remove, max 10, edit mode), `tripUseCases.test.ts` (updateTrip), `EditTripScreen.test.tsx`, e2e "edits a saved trip's destinations", `*-5-edit-trip.png` | PASS |
-| 4. List shows "Bangkok → Chiang Mai → Krabi" and the whole range; the trip page header shows the range | `TripList.test.tsx`, `TripPinsScreen.test.tsx`, `trip.test.ts` (tripDateRange, tripCities), `*-3-list-multi-city.png`, `*-6-trip-page-after-edit.png` | PASS |
-| 5. B8: v1 trips still load as one destination; migration test | `localStorageTripRepository.test.ts` (v1 read, same ids each read, no write on read, v2 on next save), e2e "a one-city trip saved before Slice 2.5…", old e2e tests unedited, `*-1-list-v1-trip.png` | PASS |
+| 1. Create a trip with one or more destinations, sorted by start date | `trip.test.ts` (creates, sorts), `TripForm.test.tsx` (one city, second destination), e2e "plans a trip with several cities", `03-real-app.txt` | PASS |
+| 2. Overlaps rejected on the right destination; gaps allowed | `trip.test.ts` (same-day overlap, any entry order, next day, gap), `TripForm.test.tsx` (overlap next to the row), e2e "overlapping destinations", `03-real-app.txt` | PASS |
+| 3. Add, edit and remove destinations, also on a saved trip | `TripForm.test.tsx` (add, remove, max 10, edit mode), `tripUseCases.test.ts` (updateTrip), `EditTripScreen.test.tsx`, e2e "edits a saved trip's destinations", `03-real-app.txt` | PASS |
+| 4. List shows "Bangkok → Chiang Mai → Krabi" and the whole range; the trip page header shows the range | `TripList.test.tsx`, `TripPinsScreen.test.tsx`, `trip.test.ts` (tripDateRange, tripCities), `03-real-app.txt` | PASS |
+| 5. B8: v1 trips still load as one destination; migration test | `localStorageTripRepository.test.ts` (v1 read, same ids each read, no write on read, v2 on next save), e2e "a one-city trip saved before Slice 2.5…", old e2e tests unedited, `03-real-app.txt` | PASS |
 
 ## Change review
 - **B1 Simplify.** One `TextField` for name and city; `formatTripRange` shared by the list and the trip page; the domain holds every rule (overlap, count, trim) so the form only reads fields. Left alone: `EditTripScreen` repeats the trip page's loading and not-found states (2 uses, below the rule of three).
