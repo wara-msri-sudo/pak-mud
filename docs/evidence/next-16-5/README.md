@@ -23,7 +23,16 @@ and 16.5 version-history entries): only removal of `experimental.lockDistDir` (n
 | first-load JS /trips | 150.7 kB | 152.8 kB | same |
 | first-load JS /trips/new | 150.7 kB | 152.8 kB | same |
 | first-load JS /trips/[id] | 154.4 kB | 156.4 kB | same (budget 200 kB) |
-| e2e | see 05-e2e.txt | | |
+| e2e (Playwright, chromium-headless-shell 1243) | not run | 12/12 pass | 05-e2e.txt |
 
 First-load JS: gzip sum of scripts loaded on first visit, prod server, measured with the
 locally cached chromium_headless_shell-1234 (Playwright 1.63 expects 1243, not installed).
+
+## Open item for the owner: `next dev` writes an agent-upgrade block
+
+Running `next dev` (e2e web server) on 16.5.1 added a `nextjs-agent-upgrade` block to
+`AGENTS.md` (see `06-agents-md-block-not-committed.diff`). It tells agents to follow
+upgrade reminders that the Next CLI prints. Not committed: it conflicts with the rule
+not to act on build-output upgrade nudges. `next dev` re-adds it on each start until
+`experimental.agentUpgrade: false` is set in `next.config.ts` (config change, owner's call).
+No upgrade nudges appeared in build or e2e output.
