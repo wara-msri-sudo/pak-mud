@@ -21,12 +21,15 @@ Dependencies point inward only. ESLint enforces the domain rule: files under `do
 import React, Next.js or outer layers, or use browser globals (`eslint.config.mjs`).
 
 ## Features
+Slice plan: [roadmap.md](roadmap.md). Product brief: [product/mvp-brief.md](product/mvp-brief.md).
+
 | Feature | Status | Notes |
 |---|---|---|
-| `trip` | create and list (Slice 1) | `createTrip`, `sortTripsByStartDate`, `countTripDays`, `isIsoDate`. Use cases `addTrip` and `listTrips`. Adapters: localStorage ([0004](decisions/0004-trip-storage-schema.md)) and in-memory (tests) |
+| `trip` | create and list (Slice 1) | `createTrip`, `sortTripsByStartDate`, `countTripDays`, `isIsoDate`. Use cases `addTrip` and `listTrips`. Adapters: localStorage ([0004](decisions/0004-trip-storage-schema.md)) and in-memory (tests). Slice 2.5 adds several destinations per trip ([0008](decisions/0008-trips-with-several-destinations.md)) |
 | `pin` | search and pin (Slice 2) | `createPin`, categories. Use cases `addPin`, `listPins`, `searchPlaces`. Adapters: localStorage `pak-mud:pins` ([0006](decisions/0006-pin-storage.md)), Nominatim ([0007](decisions/0007-nominatim-place-search.md)), in-memory (tests) |
-| `itinerary` | planned (Slice 3) | |
+| `itinerary` | planned (Slices 3–4) | Day plan, visited ticks, map and route |
 | `budget` | planned (Slice 5) | |
+| `expense` | planned (Slices 6–7) | Spending log, then who paid and settle up ([0009](decisions/0009-track-real-spending-in-mvp.md)) |
 
 ## Ports
 - `TripRepository` (built, `src/features/trip/application/tripRepository.ts`): `list()` and `save()`. Failures are a `TripStorageError` with the problem `unavailable` or `corrupt`

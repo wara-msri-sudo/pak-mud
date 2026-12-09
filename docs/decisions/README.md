@@ -9,3 +9,5 @@
 | [0005](0005-visual-theme-e3.md) | Visual theme: palette E3 · Slate-led | accepted |
 | [0006](0006-pin-storage.md) | Pin storage: its own localStorage key | accepted |
 | [0007](0007-nominatim-place-search.md) | Place search: OpenStreetMap Nominatim (refines 0003) | accepted |
+| [0008](0008-trips-with-several-destinations.md) | Trips with several destinations, each with its own dates | accepted |
+| [0009](0009-track-real-spending-in-mvp.md) | Track real spending in the MVP: spending log, then who paid | accepted |

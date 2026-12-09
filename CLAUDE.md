@@ -73,3 +73,4 @@ Next.js agent notes: @AGENTS.md
 - Architecture: docs/architecture.md
 - Decisions: docs/decisions/
 - Glossary: docs/glossary.md
+- Product (brief, research plan): docs/product/
