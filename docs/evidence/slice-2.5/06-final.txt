@@ -1,0 +1,51 @@
+commit=87aa7f5
+### npm run lint
+exit=0
+### npm run typecheck
+exit=0
+### npm test
+ Test Files  24 passed (24)
+      Tests  223 passed (223)
+exit=0
+### npm run build
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /trips
+├   /trips/[id]
+│ └ ◐ /trips/[id]
+├   /trips/[id]/edit
+│ └ ◐ /trips/[id]/edit
+└ ○ /trips/new
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+exit=0
+### npm audit --omit=dev
+next  16.0.0 - 16.4.4
+Severity: moderate
+1 moderate severity vulnerability
+exit=1
+### old-consumer tests: lines of pre-slice e2e tests changed since main
+       0
+       0
+### stored-shape contract diff
+-export const TRIPS_SCHEMA_VERSION = 1;
++export const TRIPS_SCHEMA_VERSION = 2;
+-const TRIP_STRING_FIELDS = ["id", "name", "destination", "startDate", "endDate", "createdAt"] as const;
++const TRIP_STRING_FIELDS = ["id", "name", "createdAt"] as const;
++const DESTINATION_STRING_FIELDS = ["id", "city", "startDate", "endDate"] as const;
++const V1_TRIP_STRING_FIELDS = ["id", "name", "destination", "startDate", "endDate", "createdAt"] as const;
++  return hasStringFields(value, DESTINATION_STRING_FIELDS);
+-  return hasStringFields(value, TRIP_STRING_FIELDS);
++  if (!hasStringFields(value, TRIP_STRING_FIELDS)) return false;
++  if (!hasStringFields(value, V1_TRIP_STRING_FIELDS)) return null;
+### first-load JS per route (gzip, scripts referenced by the prerendered HTML)
+/trips: 8 scripts, 176.4 kB gzip (budget 200 kB)
+/trips/new: 8 scripts, 177.7 kB gzip (budget 200 kB)
+/trips/[id]/edit (shell): 8 scripts, 178.5 kB gzip (budget 200 kB)
+/trips/[id] (shell): 8 scripts, 180.8 kB gzip (budget 200 kB)
+
+### B5 before/after (clean `next build` of each branch, same machine and method)
+main   /trips 175.8 kB, /trips/new 176.6 kB, /trips/[id] shell 180.1 kB
+slice  /trips 176.4 kB, /trips/new 177.7 kB, /trips/[id] shell 180.8 kB, /trips/[id]/edit shell 178.5 kB
+Slice 2.5 adds about 0.6-1.1 kB per route. Slice 2's 147 kB was measured in another environment; main already measures ~176 kB here.

@@ -11,4 +11,4 @@
 | [0007](0007-nominatim-place-search.md) | Place search: OpenStreetMap Nominatim (refines 0003) | accepted |
 | [0008](0008-trips-with-several-destinations.md) | Trips with several destinations, each with its own dates | accepted |
 | [0009](0009-track-real-spending-in-mvp.md) | Track real spending in the MVP: spending log, then who paid | accepted |
-| [0010](0010-trip-storage-v2-multi-city.md) | Trip storage v2 and multi-city rules (refines 0008, supersedes 0004's shape) | proposed |
+| [0010](0010-trip-storage-v2-multi-city.md) | Trip storage v2 and multi-city rules (refines 0008, supersedes 0004's shape) | accepted |

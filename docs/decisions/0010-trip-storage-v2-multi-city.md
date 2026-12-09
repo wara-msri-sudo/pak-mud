@@ -1,6 +1,6 @@
 # 0010. Trip storage v2 and multi-city rules
 
-- Status: proposed (accepted once Slice 2.5 passes verification)
+- Status: accepted (Slice 2.5 verified, docs/evidence/slice-2.5/)
 - Date: 2026-12-09
 - Decided by: project owner (wara-msri-sudo), at the Slice 2.5 design gate
 

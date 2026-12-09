@@ -1,0 +1,17 @@
+### npm test run 1
+ Test Files  24 passed (24)
+      Tests  223 passed (223)
+### npm test run 2
+ Test Files  24 passed (24)
+      Tests  223 passed (223)
+### vitest --sequence.shuffle
+      Running tests with seed "1796825404415"
+ Test Files  24 passed (24)
+      Tests  223 passed (223)
+### e2e run 1 (installed Chrome)
+  ✓   4 [chrome] › e2e/pins.spec.ts:97:5 › a failed search explains itself (3.3s)
+  16 passed (11.8s)
+### e2e run 2 (installed Chrome)
+  ✓   2 [chrome] › e2e/pins.spec.ts:97:5 › a failed search explains itself (2.8s)
+  16 passed (10.8s)
+### e2e reversed order? n/a: Playwright runs fullyParallel; each test uses its own browser context and storage
