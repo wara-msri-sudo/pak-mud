@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import type { UpdateTripResult } from "../application/tripUseCases";
 import {
   MAX_DESTINATIONS,
@@ -206,15 +206,17 @@ type TextFieldProps = {
   autoFocus?: boolean;
 };
 
+/** Ids come from useId: Next keeps the previous page mounted but hidden, and its form may use the same names. */
 function TextField({ name, label, defaultValue, error, autoFocus }: TextFieldProps) {
-  const errorId = `${name}-error`;
+  const inputId = useId();
+  const errorId = `${inputId}-error`;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={name} className="font-medium">
+      <label htmlFor={inputId} className="font-medium">
         {label}
       </label>
       <input
-        id={name}
+        id={inputId}
         name={name}
         type="text"
         autoComplete="off"

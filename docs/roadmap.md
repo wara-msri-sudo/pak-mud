@@ -16,35 +16,16 @@ in 3–6 months. Slice 7 is last, so it can slip past the trip if time runs shor
 | 1.6 | dd/mm/yyyy dates |
 | 1.7 | Code-review fixes |
 | 2 | Trip page, search places (Nominatim) and pin them |
+| 2.5 | Multi-city trips: several destinations with their own dates, edit a trip ([0010](decisions/0010-trip-storage-v2-multi-city.md)) |
 
 ## Next
 | Slice | What | Status |
 |---|---|---|
-| 2.5 | Multi-city trips: several destinations, each with its own dates | Planned (added 2026-11-04) |
 | 3 | Day-by-day itinerary with a wishlist; tick a stop as visited | Planned |
 | 4 | Map and route per day | Planned |
 | 5 | Budget summary: estimated cost per day, per destination, per trip, per category | Planned |
 | 6 | Spending log: real expenses, plan vs spent | Planned (added 2026-11-04) |
 | 7 | Who paid and settle up | Planned (added 2026-11-03 as Slice 6; moved to 7 on 2026-11-04) |
-
-## Slice 2.5 draft: multi-city trips
-
-Decided by the owner on 2026-11-04 ([0008](decisions/0008-trips-with-several-destinations.md)). It comes before Slice 3,
-because each day needs to know which city it is in.
-
-**Story:** As a visitor touring several cities, I want one trip that holds each city with its own dates, so my days,
-pins and costs stay in one plan.
-
-**Draft acceptance criteria**
-1. A trip has one or more destinations in order, each with a city and a start and end date (dd/mm/yyyy).
-2. Destinations do not overlap. The trip runs from the first destination's start date to the last one's end date.
-3. You can add, edit and remove a destination.
-4. The trip list shows the cities in order, for example "Bangkok → Chiang Mai → Krabi", and the whole date range.
-5. **B8:** trips saved with one destination (trips v1) still load, as a trip with one destination. The migration to v2
-   has a migration test.
-
-**Open questions for the slice's design gate:** the v2 stored shape; whether gaps between destinations (travel days)
-are allowed; whether a pin belongs to a destination.
 
 ## Slice 6 draft: spending log
 

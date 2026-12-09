@@ -1,6 +1,6 @@
 # 0004. Trip storage schema in localStorage
 
-- Status: accepted
+- Status: superseded by [0010](0010-trip-storage-v2-multi-city.md) (stored shape); reading rules still apply
 - Date: 2026-11-03
 - Decided by: project owner (wara-msri-sudo)
 

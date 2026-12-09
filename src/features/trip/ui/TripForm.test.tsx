@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { InMemoryTripRepository } from "../adapters/inMemoryTripRepository";
 import { TripStorageError, type TripRepository } from "../application/tripRepository";
@@ -273,6 +273,30 @@ describe("TripForm", () => {
       ]);
       expect(updated.createdAt).toBe(CREATED_AT);
     });
+  });
+
+  it("keeps each label on its own field when another form with the same destinations is on the page", () => {
+    // Next keeps the previous page mounted but hidden, so the new-trip form and the edit form can share a document.
+    const saved: Trip = {
+      id: "trip-1",
+      name: "Northern loop",
+      destinations: [{ id: "d-1", city: "Chiang Mai", startDate: "2026-12-01", endDate: "2026-12-05" }],
+      createdAt: CREATED_AT,
+    };
+    const formProps = {
+      submitLabel: "Save",
+      cancelHref: "/trips",
+      newDestinationId: destinationIds(),
+      onSave: async () => ({ ok: false as const, notFound: true as const }),
+      onSaved: vi.fn(),
+    };
+    const hidden = render(<TripForm {...formProps} />).container;
+    const edit = render(<TripForm {...formProps} initialTrip={saved} />).container;
+
+    expect(within(edit).getByLabelText("Trip name")).toHaveValue("Northern loop");
+    expect(within(edit).getByLabelText("Destination")).toHaveValue("Chiang Mai");
+    expect(within(edit).getByLabelText("Start date")).toHaveValue("01/12/2026");
+    expect(within(hidden).getByLabelText("Destination")).toHaveValue("");
   });
 
   it("explains when the trip being edited is no longer saved", async () => {

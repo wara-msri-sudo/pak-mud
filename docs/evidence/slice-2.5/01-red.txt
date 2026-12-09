@@ -90,3 +90,9 @@ TypeError: Cannot read properties of undefined (reading 'trim')
  FAIL  src/features/trip/ui/TripForm.test.tsx > TripForm > clears old field errors when a later save fails
  FAIL  src/features/trip/ui/TripForm.test.tsx > TripForm > editing a saved trip > starts filled in with the trip
  FAIL  src/features/trip/ui/TripForm.test.tsx > TripForm > editing a saved trip > saves changes and keeps the ids of destinations that stay
+### shared ids across preserved pages (red)
+     × keeps each label on its own field when another form with the same destinations is on the page 35ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+TestingLibraryElementError: Found a label with the text of: Trip name, however the element associated with this label (<input />) is non-labellable [https://html.spec.whatwg.org/multipage/forms.html#category-label]. If you really need to label a <input />, you can use aria-label or aria-labelledby instead.
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+      Tests  1 failed | 16 skipped (17)
