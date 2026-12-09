@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { Activity } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { InMemoryTripRepository } from "../adapters/inMemoryTripRepository";
@@ -312,6 +313,78 @@ describe("TripForm", () => {
     expect(newDestinationId).toHaveBeenCalledTimes(2);
     const [saved] = await repository.list();
     expect(saved.destinations.map((destination) => destination.id)).toEqual(["d-1", "d-2"]);
+  });
+
+  it("starts fresh when its page is shown again after a save", async () => {
+    // Next keeps a page mounted but hidden (Activity) after navigating away, then shows it again.
+    const repository = new InMemoryTripRepository();
+    const onSaved = vi.fn();
+    const form = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <TripForm
+          submitLabel="Create trip"
+          cancelHref="/trips"
+          newDestinationId={destinationIds()}
+          onSave={(draft) => addTrip(repository, draft, clock)}
+          onSaved={onSaved}
+        />
+      </Activity>
+    );
+    const view = render(form("visible"));
+    fillForm({ name: "Northern loop", ...chiangMai });
+    addDestination();
+    fillDestination(2, pai);
+    submit();
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
+
+    act(() => view.rerender(form("hidden")));
+    act(() => view.rerender(form("visible")));
+
+    expect(screen.getByRole("button", { name: "Create trip" })).toBeEnabled();
+    expect(screen.getByLabelText("Trip name")).toHaveValue("");
+    expect(screen.getByLabelText("Start date")).toHaveValue("");
+    expect(screen.queryByLabelText("Destination 2")).not.toBeInTheDocument();
+  });
+
+  it("keeps an unsaved draft when its page is shown again", () => {
+    const form = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <TripForm submitLabel="Create trip" cancelHref="/trips" newDestinationId={destinationIds()} onSave={vi.fn()} onSaved={vi.fn()} />
+      </Activity>
+    );
+    const view = render(form("visible"));
+    fillForm({ name: "Northern loop", ...chiangMai });
+
+    act(() => view.rerender(form("hidden")));
+    act(() => view.rerender(form("visible")));
+
+    expect(screen.getByLabelText("Trip name")).toHaveValue("Northern loop");
+    expect(screen.getByLabelText("Start date")).toHaveValue("01/12/2026");
+  });
+
+  it("clears destination errors and keeps focus in the form when a destination is removed", async () => {
+    renderNewTripForm();
+    fillForm({ name: "Northern loop", ...chiangMai });
+    addDestination();
+    fillDestination(2, { ...pai, startDate: "05/12/2026" });
+    submit();
+    await screen.findByText("Starts before Chiang Mai ends");
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove destination 1" }));
+
+    expect(screen.queryByText("Starts before Chiang Mai ends")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add destination" })).toHaveFocus();
+  });
+
+  it(`says why no more destinations can be added at ${MAX_DESTINATIONS}`, () => {
+    renderNewTripForm();
+    expect(screen.queryByText(`Up to ${MAX_DESTINATIONS} destinations`)).not.toBeInTheDocument();
+
+    for (let added = 1; added < MAX_DESTINATIONS; added++) addDestination();
+
+    expect(screen.getByRole("button", { name: "Add destination" })).toHaveAccessibleDescription(
+      `Up to ${MAX_DESTINATIONS} destinations`,
+    );
   });
 
   it("keeps each label on its own field when another form with the same destinations is on the page", () => {

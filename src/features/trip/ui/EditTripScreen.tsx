@@ -90,7 +90,11 @@ export function EditTripScreen({
           cancelHref={tripPath(tripId)}
           newDestinationId={clock.generateId}
           onSave={(draft) => updateTrip(repository, tripId, draft)}
-          onSaved={() => router.push(tripPath(tripId))}
+          onSaved={(saved) => {
+            // The page stays mounted but hidden after leaving it, so the form must start from the saved trip next time.
+            setState({ status: "ready", trip: saved });
+            router.push(tripPath(tripId));
+          }}
         />
       </main>
     </>

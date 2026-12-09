@@ -198,3 +198,36 @@ test("a one-city trip saved before Slice 2.5 opens, can be edited, and is then s
   ]);
   expect(stored.trips[0].destinations[0].id).toBe("old:1");
 });
+
+// Next keeps a page mounted but hidden after leaving it; coming back by a link must show a usable form.
+
+test("a visitor creates two trips one after the other through the New trip link", async ({ page }) => {
+  await page.goto("/trips");
+  for (const name of ["First trip", "Second trip"]) {
+    await page.getByRole("banner").getByRole("link", { name: "New trip" }).click();
+    await expect(page.getByRole("textbox", { name: "Trip name" })).toHaveValue("");
+    await page.getByRole("textbox", { name: "Trip name" }).fill(name);
+    await fillDestination(page, 1, BANGKOK);
+    await page.getByRole("button", { name: "Create trip" }).click();
+    await expect(page).toHaveURL("/trips");
+  }
+
+  await expect(page.getByRole("listitem")).toHaveCount(2);
+});
+
+test("a visitor edits the same trip twice through the Edit trip link", async ({ page }) => {
+  await createTrip(page, { name: "Grand tour", destination: "Bangkok", startDate: "08/01/2027", endDate: "11/01/2027" });
+  await page.getByRole("link", { name: /Grand tour/ }).click();
+
+  for (const city of ["Bangkok city", "Krung Thep"]) {
+    await page.getByRole("link", { name: "Edit trip" }).click();
+    const save = page.getByRole("button", { name: "Save changes" });
+    await expect(save).toBeEnabled();
+    await page.getByRole("textbox", { name: "Destination", exact: true }).fill(city);
+    await save.click();
+    await expect(page.getByRole("heading", { name: `Find places in ${city}` })).toBeVisible();
+  }
+
+  await page.getByRole("link", { name: "Edit trip" }).click();
+  await expect(page.getByRole("textbox", { name: "Destination", exact: true })).toHaveValue("Krung Thep");
+});

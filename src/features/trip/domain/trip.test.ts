@@ -150,6 +150,32 @@ describe("createTrip", () => {
     });
   });
 
+  it("finds every destination that overlaps a long earlier one in one pass", () => {
+    const longStay = destination("d-long", "Bangkok", "2027-01-01", "2027-01-20");
+    const first = destination("d-1", "Ayutthaya", "2027-01-05", "2027-01-06");
+    const second = destination("d-2", "Lopburi", "2027-01-08", "2027-01-10");
+
+    const result = createTrip(draftWith(longStay, first, second), ID, CREATED_AT);
+
+    expect(result).toEqual({
+      ok: false,
+      errors: {
+        destinations: {
+          "d-1": { startDate: "Starts before Bangkok ends" },
+          "d-2": { startDate: "Starts before Bangkok ends" },
+        },
+      },
+    });
+  });
+
+  it("names the previous destination in general when it has no city yet", () => {
+    const result = createTrip(draftWith({ ...bangkok, city: "" }, { ...chiangMai, startDate: bangkok.endDate }), ID, CREATED_AT);
+
+    expect(result.ok === false && result.errors.destinations?.["d-cnx"]).toEqual({
+      startDate: "Starts before the previous destination ends",
+    });
+  });
+
   it("allows a destination that starts the day after the one before it ends", () => {
     expect(createTrip(draftWith(bangkok, chiangMai), ID, CREATED_AT).ok).toBe(true);
   });

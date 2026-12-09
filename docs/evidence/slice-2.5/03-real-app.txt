@@ -26,3 +26,16 @@ desktop stored after save: {"schemaVersion":2,"trips":[{"id":"old","name":"Old t
 ### hydration / console check after the stable-key fix
 field names: name, city-new-0, startDate-new-0, endDate-new-0
 console errors/hydration warnings: none
+
+### Code review finding: forms reached a second time by link (real Chrome, dev server)
+Journey: trip page -> Edit trip -> change city -> Save -> Edit trip again; /trips -> New trip -> create -> New trip again.
+Before the fix (c5e0795):
+  edit page: Save disabled=false, Destination field="Bangkok"
+  edit page: Save disabled=true, Destination field="Bangkok city"
+  new trip #1: Create disabled=false, name field=""
+  new trip #2: Create disabled=true, name field="Trip 1"
+After the fix:
+  edit page: Save disabled=false, Destination field="Bangkok"
+  edit page: Save disabled=false, Destination field="Bangkok city"
+  new trip #1: Create disabled=false, name field=""
+  new trip #2: Create disabled=false, name field=""

@@ -25,6 +25,22 @@ Branch `slice-2.5-multi-city`. Contract, decisions D1–D4 and the build plan we
 1. **Duplicate field ids.** Next keeps the previous page mounted but hidden (Cache Components), so the new-trip form and the edit form were both in the document with the same ids (`name`, `city-<id>`). Labels pointed at the other form's fields. Fixed with `useId`; regression test "keeps each label on its own field…".
 2. **Hydration mismatch on /trips/new.** The first row's destination id was made with `randomUUID` while rendering, so server and browser named the fields differently. Rows now have stable keys and ids are made when saving. Regression tests "renders the same markup on the server every time" and "creates destination ids only when saving".
 
+## Code review (PR #2), fixed
+Reviewed by a separate reviewer agent against the plan; verdict "with fixes".
+- **Important: the form got stuck when reached again by link.** Next keeps a page mounted but hidden after leaving it,
+  so after a save the edit form came back with "Save changes" disabled and old values, and "New trip" came back with the
+  last trip's values and "Create trip" disabled. (The new-trip case was already there before this slice.) Reproduced in
+  real Chrome (`03-real-app.txt`). Fix: after a save, `TripForm` rebuilds itself when its page is hidden
+  (`useLayoutEffect` cleanup, as in Next's "Preserving UI state" guide); `EditTripScreen` keeps the saved trip.
+  A draft that was never saved is kept. Tests: Activity-based unit tests, e2e "creates two trips one after the other
+  through the New trip link" and "edits the same trip twice through the Edit trip link" (both red on the old code).
+- Minor, fixed: an overlap is now checked against the destination that ends latest so far (all overlaps in one pass);
+  "the previous destination" when it has no city; removing a row clears destination errors and moves focus to
+  "Add destination"; at 10 destinations the button says "Up to 10 destinations".
+- Minor, not changed: the domain does not check that destination ids are unique; the form always makes unique ids.
+- After the fixes: 230 unit tests and 18 e2e pass (twice each, unit also shuffled), 8/8 new mutants killed,
+  first-load JS unchanged within 0.2 kB.
+
 ## Plan deviations
 - `src/features/trip/ui/formatTripDates.ts` (added `formatTripRange`) and `src/features/pin/ui/TripPinsScreen.test.tsx` (new fixture, cities and Edit trip link test) changed but were not listed in the build plan.
 - The two fixes above added tests that were not in the plan.

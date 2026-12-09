@@ -22,3 +22,15 @@
 ('edit link href', 'KILLED', " src/features/pin/ui/TripPinsScreen.test.tsx > TripPinsScreen > names the trip's cities and links to editing the trip")
 
 mutants run: 22, killed: 22, survived: 0
+
+### review fixes
+('compare with previous only', 'KILLED', ' src/features/trip/domain/trip.test.ts > createTrip > finds every destination that overlaps a long earlier one in one pass')
+('no city fallback', 'KILLED', ' src/features/trip/domain/trip.test.ts > createTrip > names the previous destination in general when it has no city yet')
+('no reset after save', 'KILLED', ' src/features/trip/ui/EditTripScreen.test.tsx > EditTripScreen > shows the saved trip and can save again when its page is shown again')
+('edit screen keeps old trip', 'KILLED', ' src/features/trip/ui/EditTripScreen.test.tsx > EditTripScreen > shows the saved trip and can save again when its page is shown again')
+('errors kept on remove', 'KILLED', ' src/features/trip/ui/TripForm.test.tsx > TripForm > clears destination errors and keeps focus in the form when a destination is removed')
+('no focus after remove', 'KILLED', ' src/features/trip/ui/TripForm.test.tsx > TripForm > clears destination errors and keeps focus in the form when a destination is removed')
+('no hint at 10', 'KILLED', ' src/features/trip/ui/TripForm.test.tsx > TripForm > says why no more destinations can be added at 10')
+('reset drafts too', 'KILLED', ' src/features/trip/ui/TripForm.test.tsx > TripForm > keeps an unsaved draft when its page is shown again')
+
+mutants run: 8, killed: 8, survived: 0

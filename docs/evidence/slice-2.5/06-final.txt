@@ -49,3 +49,7 @@ exit=1
 main   /trips 175.8 kB, /trips/new 176.6 kB, /trips/[id] shell 180.1 kB
 slice  /trips 176.4 kB, /trips/new 177.7 kB, /trips/[id] shell 180.8 kB, /trips/[id]/edit shell 178.5 kB
 Slice 2.5 adds about 0.6-1.1 kB per route. Slice 2's 147 kB was measured in another environment; main already measures ~176 kB here.
+review-fix /trips: 176.4 kB gzip
+review-fix /trips/new: 177.9 kB gzip
+review-fix /trips/[id] (shell): 180.8 kB gzip
+review-fix /trips/[id]/edit (shell): 178.7 kB gzip

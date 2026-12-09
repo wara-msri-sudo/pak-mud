@@ -69,16 +69,23 @@ function byStartDate(a: Destination, b: Destination): number {
   return a.startDate.localeCompare(b.startDate);
 }
 
-/** Each destination must start after the one before it ends; travel days in between are fine. */
+function overlapMessage(earlier: Destination): string {
+  return `Starts before ${earlier.city || "the previous destination"} ends`;
+}
+
+/**
+ * Each destination must start after every earlier one ends; travel days in between are fine.
+ * Comparing with the destination that ends latest so far finds every overlap in one pass.
+ */
 function findOverlaps(destinations: readonly Destination[]): Record<string, DestinationErrors> {
   const overlaps: Record<string, DestinationErrors> = {};
-  const sorted = [...destinations].sort(byStartDate);
-  for (let index = 1; index < sorted.length; index++) {
-    const previous = sorted[index - 1];
-    const current = sorted[index];
-    if (current.startDate <= previous.endDate) {
-      overlaps[current.id] = { startDate: `Starts before ${previous.city} ends` };
+  const [first, ...rest] = [...destinations].sort(byStartDate);
+  let endsLatest = first;
+  for (const current of rest) {
+    if (current.startDate <= endsLatest.endDate) {
+      overlaps[current.id] = { startDate: overlapMessage(endsLatest) };
     }
+    if (current.endDate > endsLatest.endDate) endsLatest = current;
   }
   return overlaps;
 }

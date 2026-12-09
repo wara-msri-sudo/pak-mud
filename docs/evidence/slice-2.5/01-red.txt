@@ -101,3 +101,17 @@ TestingLibraryElementError: Found a label with the text of: Trip name, however t
      × creates destination ids only when saving, once per destination 9ms
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
       Tests  2 failed | 17 passed (19)
+### review fixes (red)
+     × finds every destination that overlaps a long earlier one in one pass 7ms
+     × names the previous destination in general when it has no city yet 2ms
+     × shows the saved trip and can save again when its page is shown again 87ms
+     × starts fresh when its page is shown again after a save 82ms
+     × clears destination errors and keeps focus in the form when a destination is removed 22ms
+     × says why no more destinations can be added at 10 97ms
+      Tests  6 failed | 111 passed (117)
+### e2e twice-by-link tests on the old code (red)
+  ✘  2 [chrome] › e2e/trips.spec.ts:204:5 › a visitor creates two trips one after the other through the New trip link (6.5s)
+  ✘  1 [chrome] › e2e/trips.spec.ts:218:5 › a visitor edits the same trip twice through the Edit trip link (8.1s)
+    Error: expect(locator).toHaveValue(expected) failed
+    Error: expect(locator).toBeEnabled() failed
+  2 failed
