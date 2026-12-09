@@ -1,5 +1,6 @@
 import {
   createTrip,
+  reviseTrip,
   sortTripsByStartDate,
   type CreateTripResult,
   type Trip,
@@ -19,6 +20,23 @@ export async function addTrip(
   clock: TripClock,
 ): Promise<CreateTripResult> {
   const result = createTrip(draft, clock.generateId(), clock.now());
+  if (result.ok) {
+    await repository.save(result.trip);
+  }
+  return result;
+}
+
+export type UpdateTripResult = CreateTripResult | { ok: false; notFound: true };
+
+/** Saves an edited trip. The trip keeps its id and created time. */
+export async function updateTrip(
+  repository: TripRepository,
+  tripId: string,
+  draft: TripDraft,
+): Promise<UpdateTripResult> {
+  const saved = (await repository.list()).find((trip) => trip.id === tripId);
+  if (!saved) return { ok: false, notFound: true };
+  const result = reviseTrip(saved, draft);
   if (result.ok) {
     await repository.save(result.trip);
   }

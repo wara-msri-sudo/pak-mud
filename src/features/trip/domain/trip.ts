@@ -1,13 +1,20 @@
 import { isIsoDate } from "./countTripDays";
 
 export const TRIP_TEXT_MAX_LENGTH = 80;
+export const MAX_DESTINATIONS = 10;
 
-/** What a visitor fills in to plan a trip. Dates are ISO YYYY-MM-DD strings. */
-export type TripDraft = {
-  name: string;
-  destination: string;
+/** A city or area of a trip with its own dates (decision 0008). Dates are ISO YYYY-MM-DD strings. */
+export type Destination = {
+  id: string;
+  city: string;
   startDate: string;
   endDate: string;
+};
+
+/** What a visitor fills in to plan a trip. Each destination already has its id. */
+export type TripDraft = {
+  name: string;
+  destinations: Destination[];
 };
 
 export type Trip = TripDraft & {
@@ -16,8 +23,16 @@ export type Trip = TripDraft & {
   createdAt: string;
 };
 
-export type TripField = keyof TripDraft;
-export type TripValidationErrors = Partial<Record<TripField, string>>;
+export type DestinationField = "city" | "startDate" | "endDate";
+export type DestinationErrors = Partial<Record<DestinationField, string>>;
+
+export type TripValidationErrors = {
+  name?: string;
+  /** A problem with the number of destinations. */
+  destinationCount?: string;
+  /** Errors for each destination, keyed by its id. */
+  destinations?: Record<string, DestinationErrors>;
+};
 
 export type CreateTripResult =
   | { ok: true; trip: Trip }
@@ -31,45 +46,108 @@ function validateText(value: string, blankMessage: string): string | undefined {
   return undefined;
 }
 
-function validateDates(startDate: string, endDate: string): TripValidationErrors {
-  const errors: TripValidationErrors = {};
-  if (!isIsoDate(startDate)) errors.startDate = "Enter a start date";
-  if (!isIsoDate(endDate)) errors.endDate = "Enter an end date";
+function validateDestinationCount(count: number): string | undefined {
+  if (count === 0) return "Add a destination";
+  if (count > MAX_DESTINATIONS) return `Use ${MAX_DESTINATIONS} destinations or fewer`;
+  return undefined;
+}
+
+function validateDestination(destination: Destination): DestinationErrors {
+  const errors: DestinationErrors = {};
+  const cityError = validateText(destination.city, "Enter a destination");
+  if (cityError) errors.city = cityError;
+  if (!isIsoDate(destination.startDate)) errors.startDate = "Enter a start date";
+  if (!isIsoDate(destination.endDate)) errors.endDate = "Enter an end date";
   // ISO dates of equal length sort the same way as strings and as calendar days.
-  if (!errors.startDate && !errors.endDate && endDate < startDate) {
+  if (!errors.startDate && !errors.endDate && destination.endDate < destination.startDate) {
     errors.endDate = "End date must be on or after the start date";
   }
   return errors;
 }
 
-function withoutEmpty(errors: TripValidationErrors): TripValidationErrors {
-  return Object.fromEntries(
-    Object.entries(errors).filter(([, message]) => message !== undefined),
-  );
+function byStartDate(a: Destination, b: Destination): number {
+  return a.startDate.localeCompare(b.startDate);
+}
+
+/** Each destination must start after the one before it ends; travel days in between are fine. */
+function findOverlaps(destinations: readonly Destination[]): Record<string, DestinationErrors> {
+  const overlaps: Record<string, DestinationErrors> = {};
+  const sorted = [...destinations].sort(byStartDate);
+  for (let index = 1; index < sorted.length; index++) {
+    const previous = sorted[index - 1];
+    const current = sorted[index];
+    if (current.startDate <= previous.endDate) {
+      overlaps[current.id] = { startDate: `Starts before ${previous.city} ends` };
+    }
+  }
+  return overlaps;
+}
+
+function validateDestinations(destinations: readonly Destination[]): Record<string, DestinationErrors> {
+  const errors: Record<string, DestinationErrors> = {};
+  const withValidDates: Destination[] = [];
+  for (const destination of destinations) {
+    const destinationErrors = validateDestination(destination);
+    if (Object.keys(destinationErrors).length > 0) errors[destination.id] = destinationErrors;
+    if (!destinationErrors.startDate && !destinationErrors.endDate) withValidDates.push(destination);
+  }
+  for (const [id, overlap] of Object.entries(findOverlaps(withValidDates))) {
+    errors[id] = { ...errors[id], ...overlap };
+  }
+  return errors;
+}
+
+function trimDraft(draft: TripDraft): TripDraft {
+  return {
+    name: draft.name.trim(),
+    destinations: draft.destinations.map((destination) => ({ ...destination, city: destination.city.trim() })),
+  };
+}
+
+function validateDraft(draft: TripDraft): TripValidationErrors {
+  const errors: TripValidationErrors = {};
+  const nameError = validateText(draft.name, "Enter a trip name");
+  if (nameError) errors.name = nameError;
+  const countError = validateDestinationCount(draft.destinations.length);
+  if (countError) errors.destinationCount = countError;
+  const destinationErrors = validateDestinations(draft.destinations);
+  if (Object.keys(destinationErrors).length > 0) errors.destinations = destinationErrors;
+  return errors;
 }
 
 export function createTrip(draft: TripDraft, id: string, createdAt: string): CreateTripResult {
-  const name = draft.name.trim();
-  const destination = draft.destination.trim();
-
-  const errors = withoutEmpty({
-    name: validateText(name, "Enter a trip name"),
-    destination: validateText(destination, "Enter a destination"),
-    ...validateDates(draft.startDate, draft.endDate),
-  });
-
+  const trimmed = trimDraft(draft);
+  const errors = validateDraft(trimmed);
   if (Object.keys(errors).length > 0) {
     return { ok: false, errors };
   }
   return {
     ok: true,
-    trip: { id, name, destination, startDate: draft.startDate, endDate: draft.endDate, createdAt },
+    trip: { id, name: trimmed.name, destinations: [...trimmed.destinations].sort(byStartDate), createdAt },
   };
+}
+
+/** Applies an edited draft to a saved trip. The trip keeps its id and created time. */
+export function reviseTrip(trip: Trip, draft: TripDraft): CreateTripResult {
+  return createTrip(draft, trip.id, trip.createdAt);
+}
+
+/** The whole trip: from the earliest destination start to the latest destination end. */
+export function tripDateRange(trip: Trip): { startDate: string; endDate: string } {
+  const starts = trip.destinations.map((destination) => destination.startDate).sort();
+  const ends = trip.destinations.map((destination) => destination.endDate).sort();
+  return { startDate: starts[0], endDate: ends[ends.length - 1] };
+}
+
+/** City names in date order, for example ["Bangkok", "Chiang Mai"]. */
+export function tripCities(trip: Trip): string[] {
+  return [...trip.destinations].sort(byStartDate).map((destination) => destination.city);
 }
 
 /** Soonest trip first. Trips starting on the same day keep the order they were created in. */
 export function sortTripsByStartDate(trips: readonly Trip[]): Trip[] {
   return [...trips].sort(
-    (a, b) => a.startDate.localeCompare(b.startDate) || a.createdAt.localeCompare(b.createdAt),
+    (a, b) =>
+      tripDateRange(a).startDate.localeCompare(tripDateRange(b).startDate) || a.createdAt.localeCompare(b.createdAt),
   );
 }

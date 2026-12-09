@@ -3,3 +3,90 @@
      × writes only the current version after reading an older one 0ms
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
       Tests  2 failed | 5 passed (7)
+### domain trip.test (red)
+     × creates a trip with one destination 3ms
+     × sorts destinations by start date 0ms
+     × trims the name and each city 0ms
+     × accepts a one-day destination 0ms
+     × requires a name and a city that are not blank 0ms
+     × limits the name and city length 0ms
+     × requires at least one destination 0ms
+     × allows undefined destinations and no more 0ms
+     × requires valid start and end dates on the destination that has them wrong 0ms
+     × rejects an end date before the start date 0ms
+     × rejects a destination that starts on the day the one before it ends 0ms
+     × finds an overlap whatever order the destinations were entered in 0ms
+     × allows a destination that starts the day after the one before it ends 0ms
+     × allows travel days between destinations 0ms
+     × does not report an overlap with a destination whose dates are invalid 0ms
+     × replaces the name and destinations and keeps the id and created time 0ms
+     × returns errors for an invalid change 0ms
+     × runs from the first destination's start to the last one's end 0ms
+     × does not depend on the stored order 0ms
+     × lists the cities in date order 0ms
+     × puts the soonest trip first without changing the input 0ms
+     × uses the first destination's start date 0ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 22 ⎯⎯⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'trim')
+TypeError: Cannot read properties of undefined (reading 'trim')
+TypeError: Cannot read properties of undefined (reading 'trim')
+TypeError: Cannot read properties of undefined (reading 'trim')
+TypeError: Cannot read properties of undefined (reading 'trim')
+TypeError: Cannot read properties of undefined (reading 'trim')
+TypeError: Cannot read properties of undefined (reading 'trim')
+### tripUseCases.test (red)
+     × saves the changes and keeps the trip's id and created time 2ms
+     × saves nothing when the change is invalid 0ms
+     × reports a trip that is not saved 0ms
+     × gives the same saved trip when the same change is saved twice 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  4 failed | 3 passed (7)
+### localStorageTripRepository.test (red)
+     × stores trips under one key as schema version 2 3ms
+     × reads saved trips back in a new repository instance 1ms
+     × replaces a trip saved again with the same id 0ms
+     × reads a version 1 trip as a trip with one destination 2ms
+     × stores every trip as version 2 on the first save after reading version 1 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  5 failed | 13 passed (18)
+### UI tests (red)
+     × starts with a saved ISO date shown as dd/mm/yyyy 3ms
+     × lists trips soonest first with destination, dates and day count 1004ms
+     × shows a multi-city trip's cities in date order and its whole date range 1003ms
+     × shows the trip name, dates, a way back and the trip's pins 1020ms
+     × names the trip's cities and links to editing the trip 1006ms
+     × adds a pinned place to the list and marks the result as Pinned 1005ms
+     × saves a one-city trip and reports it 1111ms
+     × adds a second destination and saves both in date order 36ms
+     × moves focus to the new destination 20ms
+     × removes a destination, but never the last one 22ms
+     × stops adding at 10 destinations 12ms
+     × shows an overlap next to the destination that overlaps and saves nothing 13ms
+     × shows an error next to each invalid field and saves nothing 1010ms
+     × explains when the trip cannot be saved 16ms
+     × asks for dd/mm/yyyy when a date is typed as month first, and saves nothing 16ms
+     × asks for dd/mm/yyyy when a date is typed as an impossible day, and saves nothing 15ms
+     × asks for dd/mm/yyyy when a date is typed as an ISO date, and saves nothing 15ms
+     × still says a date is missing when the field is empty 1012ms
+     × clears old field errors when a later save fails 1019ms
+       × starts filled in with the trip 6ms
+       × saves changes and keeps the ids of destinations that stay 4ms
+     × explains when the trip being edited is no longer saved 21ms
+ FAIL  src/features/trip/ui/EditTripScreen.test.tsx [ src/features/trip/ui/EditTripScreen.test.tsx ]
+⎯⎯⎯⎯⎯⎯ Failed Tests 22 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/features/trip/ui/DateField.test.tsx > DateField > starts with a saved ISO date shown as dd/mm/yyyy
+ FAIL  src/features/trip/ui/TripForm.test.tsx > TripForm > saves a one-city trip and reports it
+ FAIL  src/features/trip/ui/TripForm.test.tsx > TripForm > adds a second destination and saves both in date order
+ FAIL  src/features/trip/ui/TripForm.test.tsx > TripForm > moves focus to the new destination
+ FAIL  src/features/trip/ui/TripForm.test.tsx > TripForm > removes a destination, but never the last one
+ FAIL  src/features/trip/ui/TripForm.test.tsx > TripForm > stops adding at 10 destinations
+ FAIL  src/features/trip/ui/TripForm.test.tsx > TripForm > shows an overlap next to the destination that overlaps and saves nothing
+ FAIL  src/features/trip/ui/TripForm.test.tsx > TripForm > shows an error next to each invalid field and saves nothing
+ FAIL  src/features/trip/ui/TripForm.test.tsx > TripForm > explains when the trip cannot be saved
+ FAIL  src/features/trip/ui/TripForm.test.tsx > TripForm > asks for dd/mm/yyyy when a date is typed as month first, and saves nothing
+ FAIL  src/features/trip/ui/TripForm.test.tsx > TripForm > asks for dd/mm/yyyy when a date is typed as an impossible day, and saves nothing
+ FAIL  src/features/trip/ui/TripForm.test.tsx > TripForm > asks for dd/mm/yyyy when a date is typed as an ISO date, and saves nothing
+ FAIL  src/features/trip/ui/TripForm.test.tsx > TripForm > still says a date is missing when the field is empty
+ FAIL  src/features/trip/ui/TripForm.test.tsx > TripForm > clears old field errors when a later save fails
+ FAIL  src/features/trip/ui/TripForm.test.tsx > TripForm > editing a saved trip > starts filled in with the trip
+ FAIL  src/features/trip/ui/TripForm.test.tsx > TripForm > editing a saved trip > saves changes and keeps the ids of destinations that stay

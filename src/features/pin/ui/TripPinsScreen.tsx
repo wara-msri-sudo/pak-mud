@@ -6,8 +6,8 @@ import { AppHeader } from "@/components/AppHeader";
 import { browserTripRepository } from "@/features/trip/adapters/browserTrips";
 import type { TripRepository } from "@/features/trip/application/tripRepository";
 import { listTrips } from "@/features/trip/application/tripUseCases";
-import type { Trip } from "@/features/trip/domain/trip";
-import { formatTripDates } from "@/features/trip/ui/formatTripDates";
+import { tripCities, type Trip } from "@/features/trip/domain/trip";
+import { formatTripRange } from "@/features/trip/ui/formatTripDates";
 import { storageProblemMessage } from "@/features/trip/ui/storageProblemMessage";
 import { browserPinClock, browserPinRepository, browserPlaceSearch } from "../adapters/browserPins";
 import type { PinRepository } from "../application/pinRepository";
@@ -116,11 +116,14 @@ export function TripPinsScreen({
   const { trip, pins, pinsProblem } = state;
   return (
     <>
-      <AppHeader title={trip.name} subtitle={formatTripDates(trip.startDate, trip.endDate)} back={BACK_TO_TRIPS} />
+      <AppHeader title={trip.name} subtitle={formatTripRange(trip)} back={BACK_TO_TRIPS} />
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-6 sm:px-8">
+        <Link href={`/trips/${encodeURIComponent(trip.id)}/edit`} className="link self-start">
+          Edit trip
+        </Link>
         <section aria-labelledby="find-places" className="flex flex-col gap-3">
-          <h2 id="find-places" className="text-xl font-semibold">
-            Find places in {trip.destination}
+          <h2 id="find-places" className="text-xl font-semibold break-words">
+            Find places in {tripCities(trip).join(", ")}
           </h2>
           <PlaceSearchPanel search={placeSearch} pinnedPlaceIds={pinnedPlaceIds} onSavePin={savePin} />
         </section>

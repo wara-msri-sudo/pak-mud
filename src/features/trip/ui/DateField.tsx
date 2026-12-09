@@ -7,6 +7,8 @@ type DateFieldProps = {
   name: string;
   label: string;
   error?: string;
+  /** A saved ISO date to start with. */
+  defaultValue?: string;
 };
 
 const FORMAT_HINT = "dd/mm/yyyy";
@@ -17,8 +19,8 @@ const FORMAT_HINT = "dd/mm/yyyy";
  * a hidden date input only provides the browser's calendar popup.
  * The normal keyboard is used on purpose: phone number pads have no "/" key.
  */
-export function DateField({ name, label, error }: DateFieldProps) {
-  const [text, setText] = useState("");
+export function DateField({ name, label, error, defaultValue }: DateFieldProps) {
+  const [text, setText] = useState(defaultValue ? formatDayMonthYear(defaultValue) : "");
   const textRef = useRef<HTMLInputElement>(null);
   const pickerRef = useRef<HTMLInputElement>(null);
   const idPrefix = useId();
