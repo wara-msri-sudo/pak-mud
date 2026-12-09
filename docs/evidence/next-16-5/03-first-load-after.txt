@@ -1,0 +1,5 @@
+next=16.5.1 (measured with local chromium_headless_shell-1234, prod server)
+first-load JS /: 146.5 kB gzip (8 scripts)
+first-load JS /trips: 152.8 kB gzip (9 scripts)
+first-load JS /trips/new: 152.8 kB gzip (9 scripts)
+first-load JS /trips/trip-bkk: 156.4 kB gzip (9 scripts)

@@ -1,0 +1,74 @@
+commit=fb5ea06  next=16.5.1  date=2026-12-09T14:25:08Z
+### npx next typegen
+Generating route types...
+✓ Types generated successfully
+exit=0
+### npm run lint
+
+> pak-mud@0.1.0 lint
+> eslint .
+
+exit=0
+### npm run typecheck
+
+> pak-mud@0.1.0 typecheck
+> tsc --noEmit
+
+exit=0
+### npm test
+
+> pak-mud@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.0 /Users/smiski/Documents/pak-mud/.claude/worktrees/hopeful-dirac-1f43be
+
+
+ Test Files  22 passed (22)
+      Tests  175 passed (175)
+   Start at  21:25:14
+   Duration  3.71s (environment 66%, tests 14%, setup 13%, transform 4%, import 2%)
+
+Environment  jsdom was created 22 times · 13.85s total, 66% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+exit=0
+### npm run build
+
+> pak-mud@0.1.0 build
+> next build
+
+▲ Next.js 16.5.1 (Turbopack)
+✓ Running next.config.ts took 18ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.6s
+  Running TypeScript ...
+  Finished TypeScript in 1445ms ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/7) ...
+  Generating static pages using 7 workers (1/7) 
+  Generating static pages using 7 workers (3/7) 
+  Generating static pages using 7 workers (5/7) 
+✓ Generating static pages using 7 workers (7/7) in 158ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /trips
+├   /trips/[id]
+│ └ ◐ /trips/[id]
+└ ○ /trips/new
+
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+
+exit=0
+### npm audit --omit=dev
+found 0 vulnerabilities
+exit=0
