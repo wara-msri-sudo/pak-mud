@@ -9,9 +9,7 @@ function makeTrip(overrides: Partial<Trip>): Trip {
   return {
     id: "trip-1",
     name: "Northern loop",
-    destination: "Chiang Mai",
-    startDate: "2026-12-01",
-    endDate: "2026-12-05",
+    destinations: [{ id: "d-cnx", city: "Chiang Mai", startDate: "2026-12-01", endDate: "2026-12-05" }],
     createdAt: "2026-11-03T08:00:00.000Z",
     ...overrides,
   };
@@ -34,7 +32,11 @@ describe("TripList", () => {
 
   it("lists trips soonest first with destination, dates and day count", async () => {
     const repository = new InMemoryTripRepository([
-      makeTrip({ id: "later", name: "Islands", destination: "Krabi", startDate: "2027-01-10", endDate: "2027-01-14" }),
+      makeTrip({
+        id: "later",
+        name: "Islands",
+        destinations: [{ id: "d-kbv", city: "Krabi", startDate: "2027-01-10", endDate: "2027-01-14" }],
+      }),
       makeTrip({ id: "sooner" }),
     ]);
 
@@ -48,6 +50,25 @@ describe("TripList", () => {
     expect(screen.getByRole("link", { name: /Northern loop/ })).toHaveAttribute("href", "/trips/sooner");
     // The "New trip" action lives on the page header band, not in the list.
     expect(screen.queryByRole("link", { name: "New trip" })).not.toBeInTheDocument();
+  });
+
+  it("shows a multi-city trip's cities in date order and its whole date range", async () => {
+    const repository = new InMemoryTripRepository([
+      makeTrip({
+        name: "Grand tour",
+        destinations: [
+          { id: "d-cnx", city: "Chiang Mai", startDate: "2027-01-12", endDate: "2027-01-16" },
+          { id: "d-bkk", city: "Bangkok", startDate: "2027-01-08", endDate: "2027-01-11" },
+          { id: "d-kbv", city: "Krabi", startDate: "2027-01-18", endDate: "2027-01-21" },
+        ],
+      }),
+    ]);
+
+    render(<TripList repository={repository} />);
+
+    const [item] = await screen.findAllByRole("listitem");
+    expect(item).toHaveTextContent("Bangkok → Chiang Mai → Krabi");
+    expect(item).toHaveTextContent("08/01/2027 – 21/01/2027 · 14 days");
   });
 
   it("explains when saved trips cannot be read", async () => {

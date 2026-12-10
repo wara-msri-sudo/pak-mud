@@ -1,8 +1,8 @@
 # Glossary
 
-- **Trip**: a planned journey with a name, destinations and dates. Today a trip stores one destination with a start date and an end date. From Slice 2.5 a trip holds one or more destinations in order ([0008](decisions/0008-trips-with-several-destinations.md)).
-- **Destination**: a city or area in a trip. From Slice 2.5 each destination has its own start and end date (for example Bangkok, 8–11 Jan).
-- **Day**: one calendar day of a trip. Day 1 is the start date. Start and end dates both count. From Slice 2.5, a day belongs to the destination whose dates include it.
+- **Trip**: a planned journey with a name and 1–10 destinations in date order ([0008](decisions/0008-trips-with-several-destinations.md), [0010](decisions/0010-trip-storage-v2-multi-city.md)). Its dates run from the first destination's start to the last one's end.
+- **Destination**: a city or area in a trip with its own start and end date (for example Bangkok, 8–11 Jan). Destinations never overlap; days between them (travel days) are allowed.
+- **Day**: one calendar day of a trip. Day 1 is the start date. Start and end dates both count. A day belongs to the destination whose dates include it, or to none on a travel day between destinations.
 - **Pin** (ปักหมุด): a place saved to a trip, with a note, a category, an estimated cost and opening hours. From Slice 3, a pin on a day can be ticked off as visited.
 - **Bucket list**: all the pins of a trip: the places the traveller wants to see.
 - **Wishlist**: pins not yet scheduled on a day.

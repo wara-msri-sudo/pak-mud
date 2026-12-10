@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import { browserTripRepository } from "../adapters/browserTrips";
 import type { TripRepository } from "../application/tripRepository";
 import { listTrips } from "../application/tripUseCases";
-import type { Trip } from "../domain/trip";
-import { formatTripDates } from "./formatTripDates";
+import { tripCities, type Trip } from "../domain/trip";
+import { formatTripRange } from "./formatTripDates";
 import { storageProblemMessage } from "./storageProblemMessage";
 
 type ListState =
@@ -59,8 +59,8 @@ export function TripList({ repository = browserTripRepository }: { repository?: 
             className="card flex flex-col gap-0.5 transition-colors hover:border-accent"
           >
             <h2 className="text-lg font-semibold break-words">{trip.name}</h2>
-            <p className="break-words">{trip.destination}</p>
-            <p className="text-sm text-muted">{formatTripDates(trip.startDate, trip.endDate)}</p>
+            <p className="break-words">{tripCities(trip).join(" → ")}</p>
+            <p className="text-sm text-muted">{formatTripRange(trip)}</p>
           </Link>
         </li>
       ))}

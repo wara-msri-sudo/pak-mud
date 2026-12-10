@@ -9,9 +9,10 @@ import { makePin, WAT_ARUN } from "./testPins";
 const trip: Trip = {
   id: "trip-1",
   name: "Northern loop",
-  destination: "Chiang Mai",
-  startDate: "2026-12-01",
-  endDate: "2026-12-05",
+  destinations: [
+    { id: "d-pai", city: "Pai", startDate: "2026-12-04", endDate: "2026-12-05" },
+    { id: "d-cnx", city: "Chiang Mai", startDate: "2026-12-01", endDate: "2026-12-03" },
+  ],
   createdAt: "2026-11-03T08:00:00.000Z",
 };
 const clock = { generateId: () => "pin-new", now: () => "2026-11-03T09:00:00.000Z" };
@@ -38,6 +39,13 @@ describe("TripPinsScreen", () => {
     expect(screen.getByRole("link", { name: "Back to trips" })).toHaveAttribute("href", "/trips");
     expect(screen.getByRole("heading", { level: 2, name: "Pins" })).toBeInTheDocument();
     expect(within(screen.getByRole("list", { name: "Pins" })).getByText("Wat Pho")).toBeInTheDocument();
+  });
+
+  it("names the trip's cities and links to editing the trip", async () => {
+    renderScreen("trip-1");
+
+    expect(await screen.findByRole("heading", { level: 2, name: "Find places in Chiang Mai, Pai" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Edit trip" })).toHaveAttribute("href", "/trips/trip-1/edit");
   });
 
   it("says when the trip doesn't exist", async () => {

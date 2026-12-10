@@ -7,6 +7,8 @@ type DateFieldProps = {
   name: string;
   label: string;
   error?: string;
+  /** A saved ISO date to start with. */
+  defaultValue?: string;
 };
 
 const FORMAT_HINT = "dd/mm/yyyy";
@@ -17,11 +19,13 @@ const FORMAT_HINT = "dd/mm/yyyy";
  * a hidden date input only provides the browser's calendar popup.
  * The normal keyboard is used on purpose: phone number pads have no "/" key.
  */
-export function DateField({ name, label, error }: DateFieldProps) {
-  const [text, setText] = useState("");
+export function DateField({ name, label, error, defaultValue }: DateFieldProps) {
+  const [text, setText] = useState(defaultValue ? formatDayMonthYear(defaultValue) : "");
   const textRef = useRef<HTMLInputElement>(null);
   const pickerRef = useRef<HTMLInputElement>(null);
+  // Ids come from useId, not the name: Next keeps the previous page mounted but hidden, and its form may use the same names.
   const idPrefix = useId();
+  const inputId = `${idPrefix}-input`;
   const hintId = `${idPrefix}-hint`;
   const errorId = `${idPrefix}-error`;
 
@@ -36,13 +40,13 @@ export function DateField({ name, label, error }: DateFieldProps) {
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={name} className="font-medium">
+      <label htmlFor={inputId} className="font-medium">
         {label}
       </label>
       <div className="relative flex gap-2">
         <input
           ref={textRef}
-          id={name}
+          id={inputId}
           name={name}
           type="text"
           autoComplete="off"

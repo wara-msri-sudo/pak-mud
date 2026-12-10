@@ -35,11 +35,11 @@ Next.js agent notes: @AGENTS.md
 - Dependency audit: `npm audit --omit=dev`
 - Performance: `npm run build` route sizes. Lighthouse when UI slices land.
 - Contract / schema diff: compare stored JSON shape (decision 0004) and routes before and after. No public API, library exports or CLI yet.
-- Old-consumer / contract tests: `localStorageTripRepository.test.ts`, `localStoragePinRepository.test.ts` (stored shapes) and the e2e test "a trip saved before dd/mm/yyyy still shows" (old data, new UI).
-- Migration test and rollback: none yet. A schema change bumps `schemaVersion` and must add a migration test.
+- Old-consumer / contract tests: `localStorageTripRepository.test.ts`, `localStoragePinRepository.test.ts` (stored shapes) and the e2e tests "a trip saved before dd/mm/yyyy still shows" and "a one-city trip saved before Slice 2.5 opens…" (old data, new UI).
+- Migration test and rollback: trips v1 -> v2 in `localStorageTripRepository.test.ts` (decision 0010, rollback notes there). A schema change bumps `schemaVersion` and must add a migration test.
 
 ## Verification surface
-- UI in the browser, driven with Playwright (Chromium). Screenshots go to `docs/evidence/<slice>/`.
+- UI in the browser, driven with Playwright (Chromium). Evidence goes to `docs/evidence/<slice>/` as text only, no screenshots or images (keeps the repo small; `.gitignore` blocks them).
 - Required access: none (no secrets, no backend). Real search needs `nominatim.openstreetmap.org` allowed in the environment's network settings. E2E tests intercept it.
 
 ## Conventions
@@ -56,11 +56,11 @@ Next.js agent notes: @AGENTS.md
 - Public API / consumers: none (no backend).
 - Library exports: none.
 - CLI: none.
-- Data formats and schema: localStorage `pak-mud:trips` = `{ schemaVersion: 1, trips: Trip[] }` with ISO dates (decision 0004). Trips saved by older versions must still load.
+- Data formats and schema: localStorage `pak-mud:trips` = `{ schemaVersion: 2, trips: Trip[] }`, each trip with `destinations` and ISO dates (decision 0010; v1 from decision 0004 is upgraded on read). Trips saved by older versions must still load.
 - Data formats and schema: localStorage `pak-mud:pins` = `{ schemaVersion: 1, pins: Pin[] }` (decision 0006). Pins saved by older versions must still load.
 - External API: Nominatim search request and usage policy (decision 0007).
 - Config and env vars: none.
-- Routes and links people may bookmark: `/`, `/trips`, `/trips/new`, `/trips/[id]`.
+- Routes and links people may bookmark: `/`, `/trips`, `/trips/new`, `/trips/[id]`, `/trips/[id]/edit`.
 - Versioning scheme and deprecation policy: not set yet (no releases).
 
 ## Performance budgets

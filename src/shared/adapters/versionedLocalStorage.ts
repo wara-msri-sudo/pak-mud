@@ -7,6 +7,11 @@ type VersionedListOptions<Item> = {
   /** Property holding the list, for example "trips" in { schemaVersion: 1, trips: [...] }. */
   listField: string;
   isItem: (value: unknown) => value is Item;
+  /**
+   * Reads items stored by an older schema version, keyed by that version. Each upgrade returns the item in the
+   * current shape, or null when it can't read it. Upgrades run in memory only: the next write stores the current version.
+   */
+  upgrades?: Readonly<Record<number, (value: unknown) => Item | null>>;
   /** Builds the feature's own error so the UI can explain the problem in its words. */
   toError: (problem: StorageProblem, cause?: unknown) => Error;
 };
@@ -55,9 +60,22 @@ export class VersionedLocalStorageList<Item> {
     } catch (cause) {
       throw toError("corrupt", cause);
     }
-    if (!isRecord(parsed) || parsed.schemaVersion !== schemaVersion) throw toError("corrupt");
+    if (!isRecord(parsed)) throw toError("corrupt");
     const items = parsed[listField];
-    if (!Array.isArray(items) || !items.every(isItem)) throw toError("corrupt");
-    return items;
+    if (!Array.isArray(items)) throw toError("corrupt");
+    if (parsed.schemaVersion === schemaVersion) {
+      if (!items.every(isItem)) throw toError("corrupt");
+      return items;
+    }
+    return this.upgrade(parsed.schemaVersion, items);
+  }
+
+  private upgrade(storedVersion: unknown, items: unknown[]): Item[] {
+    const { upgrades = {}, toError } = this.options;
+    const upgradeItem = typeof storedVersion === "number" ? upgrades[storedVersion] : undefined;
+    if (!upgradeItem) throw toError("corrupt");
+    const upgraded = items.map(upgradeItem);
+    if (upgraded.some((item) => item === null)) throw toError("corrupt");
+    return upgraded as Item[];
   }
 }

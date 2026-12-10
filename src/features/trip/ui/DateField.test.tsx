@@ -75,4 +75,10 @@ describe("DateField", () => {
     );
     expect(screen.getByLabelText("End date")).toHaveAttribute("aria-invalid", "true");
   });
+
+  it("starts with a saved ISO date shown as dd/mm/yyyy", () => {
+    render(<DateField name="endDate" label="End date" defaultValue="2027-01-16" />);
+
+    expect(screen.getByLabelText("End date")).toHaveValue("16/01/2027");
+  });
 });

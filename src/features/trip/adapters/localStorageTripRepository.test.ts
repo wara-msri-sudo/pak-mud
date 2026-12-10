@@ -10,11 +10,27 @@ import {
 const trip: Trip = {
   id: "trip-1",
   name: "Northern loop",
-  destination: "Chiang Mai",
-  startDate: "2026-12-01",
-  endDate: "2026-12-05",
+  destinations: [{ id: "d-cnx", city: "Chiang Mai", startDate: "2026-12-01", endDate: "2026-12-05" }],
   createdAt: "2026-11-03T08:00:00.000Z",
 };
+
+/** A trip as Slices 1–2 stored it (trips v1, decision 0004). */
+const v1Trip = {
+  id: "old-1",
+  name: "Old trip",
+  destination: "Ayutthaya",
+  startDate: "2026-12-01",
+  endDate: "2026-12-02",
+  createdAt: "2026-11-01T00:00:00.000Z",
+};
+
+function storeV1(...trips: unknown[]) {
+  window.localStorage.setItem(TRIPS_STORAGE_KEY, JSON.stringify({ schemaVersion: 1, trips }));
+}
+
+function storedValue(): unknown {
+  return JSON.parse(window.localStorage.getItem(TRIPS_STORAGE_KEY) ?? "null");
+}
 
 function repositoryOnJsdomStorage() {
   return new LocalStorageTripRepository(() => window.localStorage);
@@ -38,11 +54,11 @@ describe("LocalStorageTripRepository", () => {
     expect(await repositoryOnJsdomStorage().list()).toEqual([]);
   });
 
-  it("stores trips under one versioned key", async () => {
+  it("stores trips under one key as schema version 2", async () => {
     await repositoryOnJsdomStorage().save(trip);
 
-    const stored = JSON.parse(window.localStorage.getItem(TRIPS_STORAGE_KEY) ?? "null");
-    expect(stored).toEqual({ schemaVersion: TRIPS_SCHEMA_VERSION, trips: [trip] });
+    expect(TRIPS_SCHEMA_VERSION).toBe(2);
+    expect(storedValue()).toEqual({ schemaVersion: 2, trips: [trip] });
   });
 
   it("reads saved trips back in a new repository instance", async () => {
@@ -66,15 +82,53 @@ describe("LocalStorageTripRepository", () => {
   it.each([
     ["text that is not JSON", "{not json"],
     ["an unknown schema version", JSON.stringify({ schemaVersion: 99, trips: [] })],
-    ["trips that are not a list", JSON.stringify({ schemaVersion: 1, trips: {} })],
+    ["trips that are not a list", JSON.stringify({ schemaVersion: 2, trips: {} })],
+    ["a trip with a missing field", JSON.stringify({ schemaVersion: 2, trips: [{ ...trip, name: undefined }] })],
+    ["a trip with no destinations", JSON.stringify({ schemaVersion: 2, trips: [{ ...trip, destinations: [] }] })],
     [
-      "a trip with a missing field",
-      JSON.stringify({ schemaVersion: 1, trips: [{ ...trip, destination: undefined }] }),
+      "a destination with a missing city",
+      JSON.stringify({ schemaVersion: 2, trips: [{ ...trip, destinations: [{ ...trip.destinations[0], city: 1 }] }] }),
     ],
+    ["a version 1 trip with a missing field", JSON.stringify({ schemaVersion: 1, trips: [{ ...v1Trip, destination: undefined }] })],
+    ["a version 2 trip stored as version 1", JSON.stringify({ schemaVersion: 1, trips: [trip] })],
   ])("reports corrupt data when storage holds %s", async (_label, raw) => {
     window.localStorage.setItem(TRIPS_STORAGE_KEY, raw);
 
     await expectStorageError(repositoryOnJsdomStorage().list(), "corrupt");
+  });
+
+  it("reads a version 1 trip as a trip with one destination", async () => {
+    storeV1(v1Trip);
+
+    expect(await repositoryOnJsdomStorage().list()).toEqual([
+      {
+        id: "old-1",
+        name: "Old trip",
+        destinations: [{ id: "old-1:1", city: "Ayutthaya", startDate: "2026-12-01", endDate: "2026-12-02" }],
+        createdAt: "2026-11-01T00:00:00.000Z",
+      },
+    ]);
+  });
+
+  it("gives the same ids each time version 1 is read, and never writes while reading", async () => {
+    storeV1(v1Trip);
+    const before = window.localStorage.getItem(TRIPS_STORAGE_KEY);
+
+    const first = await repositoryOnJsdomStorage().list();
+    const second = await repositoryOnJsdomStorage().list();
+
+    expect(second).toEqual(first);
+    expect(window.localStorage.getItem(TRIPS_STORAGE_KEY)).toBe(before);
+  });
+
+  it("stores every trip as version 2 on the first save after reading version 1", async () => {
+    storeV1(v1Trip, { ...v1Trip, id: "old-2" });
+
+    await repositoryOnJsdomStorage().save(trip);
+
+    const stored = storedValue() as { schemaVersion: number; trips: Trip[] };
+    expect(stored.schemaVersion).toBe(2);
+    expect(stored.trips.map((saved) => saved.destinations[0].id)).toEqual(["old-1:1", "old-2:1", "d-cnx"]);
   });
 
   it("refuses to overwrite corrupt data when saving", async () => {

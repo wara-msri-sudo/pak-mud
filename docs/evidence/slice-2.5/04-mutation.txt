@@ -1,0 +1,36 @@
+('overlap <= -> <', 'KILLED', ' src/features/trip/domain/trip.test.ts > createTrip > rejects a destination that starts on the day the one before it ends')
+('no sort before overlap check', 'KILLED', ' src/features/trip/ui/TripForm.test.tsx > TripForm > adds a second destination and saves both in date order')
+('range end = first end', 'KILLED', " src/features/trip/domain/trip.test.ts > tripDateRange > runs from the first destination's start to the last one's end")
+('max 10 -> 11', 'KILLED', ' src/features/trip/domain/trip.test.ts > createTrip > allows 10 destinations and no more')
+('reviseTrip new createdAt', 'KILLED', ' src/features/trip/domain/trip.test.ts > reviseTrip > replaces the name and destinations and keeps the id and created time')
+('city not trimmed', 'KILLED', ' src/features/trip/domain/trip.test.ts > createTrip > trims the name and each city')
+('overlap checks invalid dates', 'KILLED', ' src/features/trip/domain/trip.test.ts > createTrip > requires valid start and end dates on the destination that has them wrong')
+('sort trips by stored first destination', 'KILLED', " src/features/trip/domain/trip.test.ts > sortTripsByStartDate > uses the first destination's start date")
+('updateTrip no not-found', 'KILLED', ' src/features/trip/application/tripUseCases.test.ts > updateTrip > reports a trip that is not saved')
+('random v1 destination id', 'KILLED', ' src/features/trip/adapters/localStorageTripRepository.test.ts > LocalStorageTripRepository > reads a version 1 trip as a trip with one destinati')
+('schema version 2 -> 1', 'KILLED', ' src/features/trip/adapters/localStorageTripRepository.test.ts > LocalStorageTripRepository > stores trips under one key as schema version 2')
+('no v1 upgrade', 'KILLED', ' src/features/trip/adapters/localStorageTripRepository.test.ts > LocalStorageTripRepository > reads a version 1 trip as a trip with one destinati')
+('accept trip with no destinations', 'KILLED', ' src/features/trip/adapters/localStorageTripRepository.test.ts > LocalStorageTripRepository > reports corrupt data when storage holds a trip with')
+('upgrade ignores unreadable items', 'KILLED', ' src/shared/adapters/versionedLocalStorage.test.ts > VersionedLocalStorageList upgrades > treats an older item the upgrade cannot read as corrupt')
+('remove button on last row', 'KILLED', ' src/features/trip/ui/TripForm.test.tsx > TripForm > removes a destination, but never the last one')
+('add allowed past 10', 'KILLED', ' src/features/trip/ui/TripForm.test.tsx > TripForm > stops adding at 10 destinations')
+('new ids on every save', 'KILLED', ' src/features/trip/ui/EditTripScreen.test.tsx > EditTripScreen > loads the trip, saves the change and goes back to the trip page')
+('random row key', 'KILLED', ' src/features/trip/ui/TripForm.test.tsx > TripForm > renders the same markup on the server every time, so the page hydrates')
+('TextField id = name', 'KILLED', ' src/features/trip/ui/EditTripScreen.test.tsx > EditTripScreen > loads the trip, saves the change and goes back to the trip page')
+('DateField ignores defaultValue', 'KILLED', ' src/features/trip/ui/DateField.test.tsx > DateField > starts with a saved ISO date shown as dd/mm/yyyy')
+('list separator', 'KILLED', " src/features/trip/ui/TripList.test.tsx > TripList > shows a multi-city trip's cities in date order and its whole date range")
+('edit link href', 'KILLED', " src/features/pin/ui/TripPinsScreen.test.tsx > TripPinsScreen > names the trip's cities and links to editing the trip")
+
+mutants run: 22, killed: 22, survived: 0
+
+### review fixes
+('compare with previous only', 'KILLED', ' src/features/trip/domain/trip.test.ts > createTrip > finds every destination that overlaps a long earlier one in one pass')
+('no city fallback', 'KILLED', ' src/features/trip/domain/trip.test.ts > createTrip > names the previous destination in general when it has no city yet')
+('no reset after save', 'KILLED', ' src/features/trip/ui/EditTripScreen.test.tsx > EditTripScreen > shows the saved trip and can save again when its page is shown again')
+('edit screen keeps old trip', 'KILLED', ' src/features/trip/ui/EditTripScreen.test.tsx > EditTripScreen > shows the saved trip and can save again when its page is shown again')
+('errors kept on remove', 'KILLED', ' src/features/trip/ui/TripForm.test.tsx > TripForm > clears destination errors and keeps focus in the form when a destination is removed')
+('no focus after remove', 'KILLED', ' src/features/trip/ui/TripForm.test.tsx > TripForm > clears destination errors and keeps focus in the form when a destination is removed')
+('no hint at 10', 'KILLED', ' src/features/trip/ui/TripForm.test.tsx > TripForm > says why no more destinations can be added at 10')
+('reset drafts too', 'KILLED', ' src/features/trip/ui/TripForm.test.tsx > TripForm > keeps an unsaved draft when its page is shown again')
+
+mutants run: 8, killed: 8, survived: 0
