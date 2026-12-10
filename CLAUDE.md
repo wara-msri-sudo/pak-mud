@@ -12,7 +12,7 @@ Next.js agent notes: @AGENTS.md
 3. Persistence and external services go through ports (`TripRepository`, `PinRepository`, `PlaceSearch`, `RoutingService`).
 4. Ask before adding a dependency, changing the stored data shape, or calling a new external service.
 5. Never weaken tests, lint rules or TypeScript strictness to get a pass.
-6. Every slice ships with tests, evidence under `docs/evidence/<slice>/`, and updated docs.
+6. Every slice ships with tests, updated docs, and two evidence files: `docs/evidence/<slice>/plan.md` and `handoff.md` (workflow "Evidence files"). Resume a slice by reading them.
 7. Colours come only from tokens in `src/app/globals.css` (decision 0005). `src/app/theme.test.ts` enforces contrast and the no-hex rule.
 
 # Project adapter
@@ -24,7 +24,7 @@ Next.js agent notes: @AGENTS.md
 
 ## Commands
 - Scripts are in `package.json` (`dev`, `test`, `test:e2e`, `lint`, `typecheck`, `build`). CI (`.github/workflows/ci.yml`) runs them on every PR.
-- All checks at once, logged as evidence: `npm run verify -- <slice>` writes `docs/evidence/<slice>/06-final.txt` and prints PASS/FAIL per check.
+- All checks at once: `npm run verify` prints PASS/FAIL per check with test counts, ready to paste into `handoff.md`. The full log goes to a temp file.
 - E2E without Playwright's Chromium downloaded: `PW_CHANNEL=chrome npm run test:e2e` (uses installed Google Chrome).
 - Mutation testing: no tool installed yet. Do it by hand (workflow B4) until a tool such as Stryker is approved (new dependency, ask first).
 - Performance: `npm run build` route sizes. Lighthouse when UI slices land.
@@ -33,7 +33,7 @@ Next.js agent notes: @AGENTS.md
 - Migration test and rollback: trips v1 -> v2 in `localStorageTripRepository.test.ts` (decision 0010, rollback notes there). A schema change bumps `schemaVersion` and must add a migration test.
 
 ## Verification surface
-- UI in the browser, driven with Playwright (Chromium). Evidence goes to `docs/evidence/<slice>/` as text only, no screenshots or images (keeps the repo small; `.gitignore` blocks them).
+- UI in the browser, driven with Playwright (Chromium). Write what you saw as text in `handoff.md`; no screenshots or images (keeps the repo small; `.gitignore` blocks them).
 - Required access: none (no secrets, no backend). Real search needs `nominatim.openstreetmap.org` allowed in the environment's network settings. E2E tests intercept it.
 
 ## Conventions
