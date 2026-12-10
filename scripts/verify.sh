@@ -5,7 +5,8 @@
 # Skip e2e with SKIP_E2E=1. Use the installed Chrome with PW_CHANNEL=chrome.
 set -uo pipefail
 
-log="${1:-$(mktemp "${TMPDIR:-/tmp}/pak-mud-verify.XXXXXX")}"
+tmp="${TMPDIR:-/tmp}"; tmp="${tmp%/}"
+log="${1:-$(mktemp "${tmp}/pak-mud-verify.XXXXXX")}"
 checks=("npm run lint" "npm run typecheck" "npm test" "npm run build" "npm audit --omit=dev")
 [[ "${SKIP_E2E:-}" == "1" ]] || checks+=("npm run test:e2e")
 
@@ -18,7 +19,7 @@ echo "verify at ${commit}"
 
 failed=0
 for check in "${checks[@]}"; do
-  section="$(mktemp "${TMPDIR:-/tmp}/pak-mud-check.XXXXXX")"
+  section="$(mktemp "${tmp}/pak-mud-check.XXXXXX")"
   if ${check} > "$section" 2>&1; then result="PASS"; else result="FAIL"; failed=1; fi
   { echo "### ${check}: ${result}"; cat "$section"; } >> "$log"
   detail="$(grep -E "$SUMMARY_PATTERN" "$section" | tail -1 | sed -E 's/^ +//')"
