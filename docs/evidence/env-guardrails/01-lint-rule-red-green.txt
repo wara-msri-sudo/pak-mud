@@ -1,0 +1,14 @@
+### fixed-id lint rule on the old pin UI (red)
+/Users/smiski/Documents/pak-mud/src/features/pin/ui/PlaceSearchPanel.tsx
+  51:24  error  Use useId() for DOM ids. Next keeps hidden copies of pages mounted, so fixed ids repeat  no-restricted-syntax
+  55:14  error  Use useId() for DOM ids. Next keeps hidden copies of pages mounted, so fixed ids repeat  no-restricted-syntax
+/Users/smiski/Documents/pak-mud/src/features/pin/ui/TripPinsScreen.tsx
+  124:34  error  Use useId() for DOM ids. Next keeps hidden copies of pages mounted, so fixed ids repeat  no-restricted-syntax
+  125:18  error  Use useId() for DOM ids. Next keeps hidden copies of pages mounted, so fixed ids repeat  no-restricted-syntax
+  130:34  error  Use useId() for DOM ids. Next keeps hidden copies of pages mounted, so fixed ids repeat  no-restricted-syntax
+  131:18  error  Use useId() for DOM ids. Next keeps hidden copies of pages mounted, so fixed ids repeat  no-restricted-syntax
+✖ 6 problems (6 errors, 0 warnings)
+### after useId (green)
+eslint src: 0 problems
+### npm run lint ignores .claude/ worktrees
+67:    ".claude/**",

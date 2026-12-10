@@ -1,0 +1,108 @@
+commit=27050ac
+date=2026-12-10T09:36:40Z
+### npm run lint
+
+> pak-mud@0.1.0 lint
+> eslint .
+
+### npm run lint: PASS
+### npm run typecheck
+
+> pak-mud@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+### npm run typecheck: PASS
+### npm test
+
+> pak-mud@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.0 /Users/smiski/Documents/pak-mud
+
+
+ Test Files  24 passed (24)
+      Tests  230 passed (230)
+   Start at  16:36:43
+   Duration  3.89s (environment 61%, tests 21%, setup 14%, import 2%, transform 1%, worker 1%)
+
+Environment  jsdom was created 24 times · 13.90s total, 61% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+### npm test: PASS
+### npm run build
+
+> pak-mud@0.1.0 build
+> next build
+
+▲ Next.js 16.5.1 (Turbopack)
+✓ Running next.config.ts took 18ms
+- Cache Components enabled
+- Partial Prefetching enabled
+- Experiments (use with caution):
+  ⨯ agentUpgrade
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.6s
+  Running TypeScript ...
+  Finished TypeScript in 2.1s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/8) ...
+  Generating static pages using 7 workers (2/8) 
+  Generating static pages using 7 workers (4/8) 
+  Generating static pages using 7 workers (6/8) 
+✓ Generating static pages using 7 workers (8/8) in 164ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /trips
+├   /trips/[id]
+│ └ ◐ /trips/[id]
+├   /trips/[id]/edit
+│ └ ◐ /trips/[id]/edit
+└ ○ /trips/new
+
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+
+### npm run build: PASS
+### npm audit --omit=dev
+found 0 vulnerabilities
+### npm audit --omit=dev: PASS
+### npm run test:e2e
+
+> pak-mud@0.1.0 test:e2e
+> playwright test
+
+
+Running 18 tests using 4 workers
+
+  ✓   4 [chromium] › e2e/home.spec.ts:3:5 › home page introduces Pak Mud (1.4s)
+[WebServer] Route /trips is rendering with server caches disabled. Next.js skips Instant Navigation validation for this request, so you won't see its errors or insights. Component Metadata in React DevTools cannot reliably show which parts of the route Next.js can prerender or prefetch at runtime. Learn more: https://nextjs.org/docs/messages/cache-bypass-in-dev
+[WebServer] Route /trips/[id] is rendering with server caches disabled. Next.js skips Instant Navigation validation for this request, so you won't see its errors or insights. Component Metadata in React DevTools cannot reliably show which parts of the route Next.js can prerender or prefetch at runtime. Learn more: https://nextjs.org/docs/messages/cache-bypass-in-dev
+  ✓   5 [chromium] › e2e/pins.spec.ts:107:5 › an unknown trip shows a way back (2.6s)
+  ✓   3 [chromium] › e2e/pins.spec.ts:97:5 › a failed search explains itself (4.0s)
+  ✓   2 [chromium] › e2e/pins.spec.ts:82:5 › an invalid cost shows an error and saves nothing (4.2s)
+  ✓   1 [chromium] › e2e/pins.spec.ts:46:5 › a visitor searches, pins a place, and still sees it after a reload (4.7s)
+  ✓   8 [chromium] › e2e/trips.spec.ts:51:5 › corrupt saved data shows a notice instead of crashing (1.2s)
+  ✓  10 [chromium] › e2e/trips.spec.ts:70:5 › a trip saved before dd/mm/yyyy still shows, in the new format (1.0s)
+  ✓   9 [chromium] › e2e/trips.spec.ts:61:5 › the header band offers a new trip and a way back (1.9s)
+  ✓   7 [chromium] › e2e/trips.spec.ts:38:5 › an invalid form shows errors and saves nothing (2.6s)
+  ✓   6 [chromium] › e2e/trips.spec.ts:17:5 › a visitor creates trips and still sees them after a reload (3.7s)
+  ✓  11 [chromium] › e2e/trips.spec.ts:83:5 › the calendar button fills the date as dd/mm/yyyy (1.5s)
+  ✓  12 [chromium] › e2e/trips.spec.ts:91:5 › a date typed month-first asks for dd/mm/yyyy (1.3s)
+  ✓  13 [chromium] › e2e/trips.spec.ts:123:5 › a visitor plans a trip with several cities and still sees it after a reload (2.0s)
+  ✓  14 [chromium] › e2e/trips.spec.ts:139:5 › overlapping destinations show an error and save nothing (1.2s)
+  ✓  17 [chromium] › e2e/trips.spec.ts:204:5 › a visitor creates two trips one after the other through the New trip link (2.3s)
+  ✓  16 [chromium] › e2e/trips.spec.ts:175:5 › a one-city trip saved before Slice 2.5 opens, can be edited, and is then stored as version 2 (4.0s)
+  ✓  15 [chromium] › e2e/trips.spec.ts:152:5 › a visitor edits a saved trip's destinations from the trip page (5.0s)
+  ✓  18 [chromium] › e2e/trips.spec.ts:218:5 › a visitor edits the same trip twice through the Edit trip link (4.6s)
+
+  18 passed (18.5s)
+### npm run test:e2e: PASS
