@@ -28,11 +28,14 @@ and 16.5 version-history entries): only removal of `experimental.lockDistDir` (n
 First-load JS: gzip sum of scripts loaded on first visit, prod server, measured with the
 locally cached chromium_headless_shell-1234 (Playwright 1.63 expects 1243, not installed).
 
-## Open item for the owner: `next dev` writes an agent-upgrade block
+## `next dev` agent-upgrade block: disabled
 
-Running `next dev` (e2e web server) on 16.5.1 added a `nextjs-agent-upgrade` block to
-`AGENTS.md` (see `06-agents-md-block-not-committed.diff`). It tells agents to follow
-upgrade reminders that the Next CLI prints. Not committed: it conflicts with the rule
-not to act on build-output upgrade nudges. `next dev` re-adds it on each start until
-`experimental.agentUpgrade: false` is set in `next.config.ts` (config change, owner's call).
-No upgrade nudges appeared in build or e2e output.
+Running `next dev` on 16.5.1 added a `nextjs-agent-upgrade` block to `AGENTS.md`
+(see `06-agents-md-block-not-committed.diff`) telling agents to follow upgrade
+reminders the Next CLI prints. That conflicts with the rule not to act on such nudges,
+so it was not committed. The owner approved `experimental.agentUpgrade: false` in
+`next.config.ts`. After that, all checks pass again (`07-after-agentupgrade-off.txt`,
+e2e 12/12 in `08-e2e-agentupgrade-off.txt`) and `next dev` leaves `AGENTS.md` unchanged.
+
+Trade-off: this also turns off Next's own security-advisory reminders in `next dev`
+and `next build`. `npm audit --omit=dev` (adapter command) remains the check for them.
