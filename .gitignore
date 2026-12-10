@@ -51,3 +51,6 @@ next-env.d.ts
 /docs/evidence/**/*.jpeg
 /docs/evidence/**/*.webp
 /docs/evidence/**/*.gif
+
+# Claude Code worktrees and local launch config
+/.claude/worktrees/
