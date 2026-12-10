@@ -8,12 +8,7 @@ A project-agnostic workflow for AI coding agents. Combines agile delivery, clean
 
 ## 1. How to use this baseline
 
-1. Copy this file into any project (for example `docs/workflow.md`) or load it as a skill.
-2. Fill in the **Project adapter** (section 12) once per project: commands, stack, conventions.
-3. Point your agent rules file (`CLAUDE.md`, `AGENTS.md`, etc.) at it with one line: "Follow `docs/workflow.md` for all code changes."
-4. Start tasks with the prompt in section 13.
-
-Nothing in the stages below is tied to a language, framework, or repository. Project specifics live only in the adapter.
+Project specifics (commands, stack, conventions) live in the **Project adapter** in `CLAUDE.md`. Coding rules for review live in `CODING_STANDARDS.md`.
 
 ---
 
@@ -183,7 +178,7 @@ Match the proof to the change:
 #### Part B. Change review
 Run after Part A. Rerun tests after any edit made here. Checks that do not apply must be marked **n/a with a reason**, never silently skipped.
 
-**B1. Simplify (clean code).** Behavior must not change.
+**B1. Simplify (clean code).** Behavior must not change. Apply every rule in `CODING_STANDARDS.md`.
 - Rename anything that hides intent. Split functions doing more than one thing.
 - Remove duplication, dead code, commented-out code, unused imports.
 - Replace magic values with named constants. Make error handling explicit.
@@ -370,15 +365,7 @@ Rules:
 
 ## 7. Clean code rules
 
-Follow the project's existing conventions first. These fill the gaps.
-
-- **Naming:** names reveal intent and use domain vocabulary. Avoid abbreviations and generic names (`data`, `info`, `util`).
-- **Functions:** do one thing at one level of abstraction. Few parameters (aim for 3 or fewer). No hidden side effects. Prefer early returns over deep nesting. Avoid boolean flag parameters.
-- **Structure:** single responsibility per module. Remove duplication, but abstract only when the pattern is real (rule of three). No dead code. Named constants instead of magic values.
-- **Errors:** explicit exceptions or result types. Never swallow errors. Add context. Fail fast on invalid input. Avoid passing null where an empty value or option type works.
-- **Comments:** code explains what, comments explain why. Delete comments that restate the code.
-- **Tests:** clean code too. Readable, one concept per test, arrange / act / assert, descriptive names.
-- **Boy Scout rule:** leave code a little cleaner than found, within the task scope.
+Moved to [`CODING_STANDARDS.md`](../CODING_STANDARDS.md). The reviewer applies them in B1.
 
 ---
 
@@ -476,65 +463,9 @@ Principles:
 
 ---
 
-## 12. Project adapter (fill in per project)
+## 12. Project adapter
 
-Copy this section into each project and fill it in. The workflow reads from here.
-
-```markdown
-# Project adapter
-
-## Stack
-- Language / framework:
-- Datastore:
-- Hosting / deploy:
-
-## Commands
-- Install:
-- Run (start the real app):
-- Readiness check (port / URL / log line):
-- Test (unit):
-- Test (integration / e2e):
-- Lint:
-- Type check:
-- Build:
-- Dependency audit:
-- Performance / profiling:
-- Mutation testing (tool and command, or manual):
-- Contract / schema diff (API schema, types, CLI snapshot):
-- Old-consumer / contract tests:
-- Migration test and rollback:
-
-## Verification surface
-- How to drive the app (UI / CLI / API, tools, test accounts):
-- Required access (env vars, secrets location, services):
-
-## Conventions
-- Naming / folder structure:
-- Branch and commit style:
-- PR / review / merge rules:
-
-## Extra Definition of Done items
--
-
-## Compatibility surfaces (what must not break)
-- Public API / consumers:
-- Library exports:
-- CLI:
-- Data formats and schema:
-- Config and env vars:
-- Versioning scheme and deprecation policy:
-
-## Performance budgets
--
-
-## Risky areas (always ask first)
-- (for example: payments, auth, migrations, public API)
-
-## Docs locations
-- Architecture: docs/architecture.md
-- Decisions: docs/decisions/
-- Glossary:
-```
+Filled in once, in `CLAUDE.md` under "Project adapter". The workflow reads commands and surfaces from there.
 
 ---
 
