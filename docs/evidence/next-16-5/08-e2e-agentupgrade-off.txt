@@ -1,0 +1,25 @@
+commit=fcffd01+next.config agentUpgrade:false
+
+> pak-mud@0.1.0 test:e2e
+> playwright test
+
+
+Running 12 tests using 4 workers
+
+  ✓   1 [chromium] › e2e/home.spec.ts:3:5 › home page introduces Pak Mud (602ms)
+[WebServer] Route /trips is rendering with server caches disabled. Next.js skips Instant Navigation validation for this request, so you won't see its errors or insights. Component Metadata in React DevTools cannot reliably show which parts of the route Next.js can prerender or prefetch at runtime. Learn more: https://nextjs.org/docs/messages/cache-bypass-in-dev
+[WebServer] Route /trips/[id] is rendering with server caches disabled. Next.js skips Instant Navigation validation for this request, so you won't see its errors or insights. Component Metadata in React DevTools cannot reliably show which parts of the route Next.js can prerender or prefetch at runtime. Learn more: https://nextjs.org/docs/messages/cache-bypass-in-dev
+  ✓   2 [chromium] › e2e/pins.spec.ts:97:5 › a failed search explains itself (2.3s)
+  ✓   5 [chromium] › e2e/pins.spec.ts:107:5 › an unknown trip shows a way back (1.8s)
+  ✓   3 [chromium] › e2e/pins.spec.ts:82:5 › an invalid cost shows an error and saves nothing (2.5s)
+  ✓   4 [chromium] › e2e/pins.spec.ts:46:5 › a visitor searches, pins a place, and still sees it after a reload (3.1s)
+  ✓   8 [chromium] › e2e/trips.spec.ts:51:5 › corrupt saved data shows a notice instead of crashing (769ms)
+  ✓   7 [chromium] › e2e/trips.spec.ts:38:5 › an invalid form shows errors and saves nothing (1.6s)
+  ✓   9 [chromium] › e2e/trips.spec.ts:61:5 › the header band offers a new trip and a way back (1.2s)
+  ✓  10 [chromium] › e2e/trips.spec.ts:70:5 › a trip saved before dd/mm/yyyy still shows, in the new format (990ms)
+  ✓   6 [chromium] › e2e/trips.spec.ts:17:5 › a visitor creates trips and still sees them after a reload (2.2s)
+  ✓  11 [chromium] › e2e/trips.spec.ts:83:5 › the calendar button fills the date as dd/mm/yyyy (689ms)
+  ✓  12 [chromium] › e2e/trips.spec.ts:91:5 › a date typed month-first asks for dd/mm/yyyy (558ms)
+
+  12 passed (7.0s)
+exit=0

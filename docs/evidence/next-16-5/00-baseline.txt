@@ -1,0 +1,92 @@
+commit=fb5ea06  next=16.4.4  date=2026-12-09T14:14:04Z
+### npx next typegen
+Generating route types...
+✓ Types generated successfully
+exit=0
+### npm run lint
+
+> pak-mud@0.1.0 lint
+> eslint .
+
+exit=0
+### npm run typecheck
+
+> pak-mud@0.1.0 typecheck
+> tsc --noEmit
+
+exit=0
+### npm test
+
+> pak-mud@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.0 /Users/smiski/Documents/pak-mud/.claude/worktrees/hopeful-dirac-1f43be
+
+
+ Test Files  22 passed (22)
+      Tests  175 passed (175)
+   Start at  21:14:12
+   Duration  3.89s (environment 64%, setup 15%, tests 14%, transform 4%, import 2%, worker 1%)
+
+Environment  jsdom was created 22 times · 14.14s total, 64% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+exit=0
+### npm run build
+
+> pak-mud@0.1.0 build
+> next build
+
+▲ Next.js 16.4.4 (Turbopack)
+✓ Running next.config.ts took 18ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 4.4s
+  Running TypeScript ...
+  Finished TypeScript in 1512ms ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/7) ...
+  Generating static pages using 7 workers (1/7) 
+  Generating static pages using 7 workers (3/7) 
+  Generating static pages using 7 workers (5/7) 
+✓ Generating static pages using 7 workers (7/7) in 161ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /trips
+├   /trips/[id]
+│ └ ◐ /trips/[id]
+└ ○ /trips/new
+
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+
+exit=0
+### npm audit --omit=dev
+# npm audit report
+
+next  16.0.0 - 16.4.4
+Severity: moderate
+Next.js: Information disclosure across root params when a 'use cache' function is called through unstable_cache() - https://github.com/advisories/GHSA-mfr8-8qww-v76h
+Next.js: Cache leak across root param values in nested 'use cache' functions via delayed inner stream metadata - https://github.com/advisories/GHSA-vc7v-qv4w-wrv8
+Next.js: SVG rejection bypass in the image optimization - https://github.com/advisories/GHSA-7qx7-33qx-rqx2
+Next.js: HttpOnly cookie exposure through internal response header on Next.js Edge runtime routes - https://github.com/advisories/GHSA-f3mh-rxg3-f5g2
+Next.js: Cross-client response injection and disclosure in self-hosted Next.js applications forwarding fetched responses - https://github.com/advisories/GHSA-pc58-hwjq-p385
+Next.js: Cross-user cache disclosure and poisoning in Next.js use cache with binary arguments - https://github.com/advisories/GHSA-rhh4-g77r-r9qj
+Next.js: Cache poisoning of shared fallback shells in Cache Components via request-supplied placeholder route params - https://github.com/advisories/GHSA-vvgp-ww4w-46vf
+fix available via `npm audit fix --force`
+Will install next@16.5.1, which is outside the stated dependency range
+node_modules/next
+
+1 moderate severity vulnerability
+
+To address all issues, run:
+  npm audit fix --force
+exit=1
