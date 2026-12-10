@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState, type FormEvent } from "react";
+import { Fragment, useId, useState, type FormEvent } from "react";
 import type { PlaceSearch } from "../application/placeSearch";
 import { searchPlaces } from "../application/pinUseCases";
 import type { CreatePinResult, PinDraft } from "../domain/pin";
@@ -22,6 +22,7 @@ type PlaceSearchPanelProps = {
 
 /** Search runs only when the button is pressed: Nominatim's usage policy forbids search-as-you-type. */
 export function PlaceSearchPanel({ search, pinnedPlaceIds, onSavePin }: PlaceSearchPanelProps) {
+  const queryId = useId();
   const [query, setQuery] = useState("");
   const [state, setState] = useState<SearchState>({ status: "idle" });
   const [pinningId, setPinningId] = useState<string | null>(null);
@@ -48,11 +49,11 @@ export function PlaceSearchPanel({ search, pinnedPlaceIds, onSavePin }: PlaceSea
   return (
     <div className="flex flex-col gap-4">
       <form role="search" onSubmit={handleSearch} className="flex gap-2">
-        <label htmlFor="place-query" className="sr-only">
+        <label htmlFor={queryId} className="sr-only">
           Search places in Thailand
         </label>
         <input
-          id="place-query"
+          id={queryId}
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
