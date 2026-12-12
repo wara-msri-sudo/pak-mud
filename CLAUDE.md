@@ -23,16 +23,10 @@ Next.js agent notes: @AGENTS.md
 - Hosting / deploy: not decided yet
 
 ## Commands
-- Install: `npm install`
-- Run: `npm run dev` (production: `npm run build && npm start`)
-- Readiness check: `http://localhost:3000` returns 200
-- Test (unit): `npm test`
+- Scripts are in `package.json` (`dev`, `test`, `test:e2e`, `lint`, `typecheck`, `build`). CI (`.github/workflows/ci.yml`) runs them on every PR.
+- All checks at once, logged as evidence: `npm run verify -- <slice>` writes `docs/evidence/<slice>/06-final.txt` and prints PASS/FAIL per check.
+- E2E without Playwright's Chromium downloaded: `PW_CHANNEL=chrome npm run test:e2e` (uses installed Google Chrome).
 - Mutation testing: no tool installed yet. Do it by hand (workflow B4) until a tool such as Stryker is approved (new dependency, ask first).
-- Test (e2e): `npm run test:e2e` (Playwright starts the dev server itself)
-- Lint: `npm run lint`
-- Type check: `npm run typecheck`
-- Build: `npm run build`
-- Dependency audit: `npm audit --omit=dev`
 - Performance: `npm run build` route sizes. Lighthouse when UI slices land.
 - Contract / schema diff: compare stored JSON shape (decision 0004) and routes before and after. No public API, library exports or CLI yet.
 - Old-consumer / contract tests: `localStorageTripRepository.test.ts`, `localStoragePinRepository.test.ts` (stored shapes) and the e2e tests "a trip saved before dd/mm/yyyy still shows" and "a one-city trip saved before Slice 2.5 opens…" (old data, new UI).

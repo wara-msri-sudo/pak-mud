@@ -50,6 +50,13 @@ Every page starts with `AppHeader` (the slate band). Pages are server components
 because localStorage only exists there. `adapters/browserTrips.ts` wires the real repository, plus a clock
 that supplies UUID ids (`generateId` in `src/shared/adapters/`: `randomUUID`, or random bytes on plain-HTTP pages) and the current time.
 
+## Hidden pages
+`cacheComponents: true` (`next.config.ts`) makes Next keep visited pages mounted inside React `<Activity>`,
+hidden with `display: none`, so a page's state, DOM and ids survive navigation. Effects clean up when hidden and run again when shown.
+Consequences: DOM ids come from `useId` (ESLint blocks fixed ids), forms reset after save, and e2e locators
+skip the hidden copy. Rules: [CODING_STANDARDS.md](../CODING_STANDARDS.md#hidden-pages-next-keeps-visited-pages-mounted).
+Next's guide: `node_modules/next/dist/docs/01-app/02-guides/preserving-ui-state.md`.
+
 ## Shared code
 - `src/shared/adapters/versionedLocalStorage.ts`: one list under one key as `{ schemaVersion, <list> }`, with corrupt/unavailable errors mapped to each feature's error. Optional `upgrades` read older versions in memory; the next write stores the current version. Used by trips (v2, upgrades v1) and pins (v1).
 - `src/shared/adapters/generateId.ts`: UUIDs for trips, destinations and pins.

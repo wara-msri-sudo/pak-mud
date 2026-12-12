@@ -35,10 +35,28 @@ const domainLayerRules = {
   },
 };
 
+// Next keeps visited pages mounted but hidden (cacheComponents), so two copies of a page can share the DOM.
+// A fixed id would then appear twice; ids must come from React's useId.
+const ID_ATTRIBUTES = "id|htmlFor|aria-labelledby|aria-describedby|aria-controls";
+const uniqueDomIdRules = {
+  files: ["src/**/*.tsx"],
+  ignores: ["src/**/*.test.tsx"],
+  rules: {
+    "no-restricted-syntax": [
+      "error",
+      {
+        selector: `JSXAttribute[name.name=/^(${ID_ATTRIBUTES})$/] > Literal`,
+        message: "Use useId() for DOM ids. Next keeps hidden copies of pages mounted, so fixed ids repeat.",
+      },
+    ],
+  },
+};
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   domainLayerRules,
+  uniqueDomIdRules,
   globalIgnores([
     ".next/**",
     "out/**",
@@ -46,6 +64,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "playwright-report/**",
     "test-results/**",
+    ".claude/**",
   ]),
 ]);
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { browserTripRepository } from "@/features/trip/adapters/browserTrips";
 import type { TripRepository } from "@/features/trip/application/tripRepository";
@@ -82,6 +82,8 @@ export function TripPinsScreen({
     [pinRepository, tripId, clock],
   );
 
+  const findPlacesId = useId();
+  const pinsHeadingId = useId();
   const pinnedPlaceIds = useMemo(
     () => new Set(state.status === "ready" ? state.pins.map((pin) => pin.placeId) : []),
     [state],
@@ -121,14 +123,14 @@ export function TripPinsScreen({
         <Link href={`/trips/${encodeURIComponent(trip.id)}/edit`} className="link self-start">
           Edit trip
         </Link>
-        <section aria-labelledby="find-places" className="flex flex-col gap-3">
-          <h2 id="find-places" className="text-xl font-semibold break-words">
+        <section aria-labelledby={findPlacesId} className="flex flex-col gap-3">
+          <h2 id={findPlacesId} className="text-xl font-semibold break-words">
             Find places in {tripCities(trip).join(", ")}
           </h2>
           <PlaceSearchPanel search={placeSearch} pinnedPlaceIds={pinnedPlaceIds} onSavePin={savePin} />
         </section>
-        <section aria-labelledby="pins-heading" className="flex flex-col gap-3">
-          <h2 id="pins-heading" className="text-xl font-semibold">
+        <section aria-labelledby={pinsHeadingId} className="flex flex-col gap-3">
+          <h2 id={pinsHeadingId} className="text-xl font-semibold">
             Pins
           </h2>
           {pinsProblem ? (
