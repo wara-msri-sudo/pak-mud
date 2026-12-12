@@ -70,8 +70,16 @@ If the human is unreachable, the agent does preparatory work, lists the open dec
 
 ## 5. Stages in detail
 
+### Evidence files
+Each slice keeps exactly two files in `docs/evidence/<slice>/`, so the next session can pick up the work by reading them:
+
+- **`plan.md`**, written before code: baseline summary (Stage 0), the approved contract (Stage 1), playbook (Stage 2), decisions with the human's answers (Stage 3), the approved build plan, and every later change to the plan with its approval.
+- **`handoff.md`**, written at the end: the Stage 6 block, then the Stage 7 retrospective.
+
+Proof lives inside `handoff.md` as short excerpts, a few lines each, under the check it proves: the red and green test lines, the mutation table, page text seen at each journey step, migration and rollback results. A check that CI runs (lint, types, tests, build, e2e) is proven by the summary line plus the CI run link. Full logs stay in temporary files and are not committed. Text only: no screenshots or images.
+
 ### Stage 0. Baseline check
-Before any change, run the project's tests, lint, type check and build (commands from the adapter). Record the results.
+Before any change, run the project's tests, lint, type check and build (commands from the adapter). Record the summary lines in `plan.md` (see Evidence files below).
 - If the baseline is already red, report it. Do not blame the new change later and do not fix unrelated failures silently.
 
 ### Stage 1. Request contract (agile)
@@ -141,7 +149,7 @@ Idempotency plan: <suite run twice; operations run twice and expected result>
 Questions or risks: <anything still open, or none>
 ```
 
-**GATE:** the agent stops and asks "Approve this plan and start implementing?" It writes no code until the human says yes. If the work later needs a file or test not in the plan, stop, show the change to the plan and ask again. Never skippable, even for tiny tasks (a tiny task gets a tiny plan).
+**GATE:** the agent stops and asks "Approve this plan and start implementing?" It writes no code until the human says yes, then saves the approved plan to `plan.md`. If the work later needs a file or test not in the plan, stop, show the change to the plan and ask again. Never skippable, even for tiny tasks (a tiny task gets a tiny plan).
 
 ### Stage 4. Implement (Test first (TDD), clean code, small steps)
 Start only after the human approved the build plan. Build what the plan lists.
@@ -162,7 +170,7 @@ Run Part A, then Part B, then decide the outcome. Verification checks the real a
 1. **LAUNCH:** start the app with the project's real startup command. Wait for readiness.
 2. **DOCTOR:** check health and required access (database, env vars, secrets, ports, credentials, tools). If something required is missing, stop: BLOCKED.
 3. **DRIVE:** exercise the changed behavior through the real surface (UI, CLI or API), following the actual user journey.
-4. **EVIDENCE:** capture outputs and artifacts as text (command output, responses, logs, page text, profiles). Save to files, note the paths. Do not commit screenshots or other images: they bloat the repo. Look at the page yourself while verifying, then write down what you saw.
+4. **EVIDENCE:** capture outputs as text (command output, responses, page text, profiles). Look at the page yourself while verifying, then write down what you saw. Keep the excerpts that prove each check for `handoff.md` (see Evidence files).
 5. **CLEANUP:** stop processes you started, delete temporary data you created.
 
 Match the proof to the change:
@@ -266,7 +274,7 @@ Run after Part A. Rerun tests after any edit made here. Checks that do not apply
 Re-read the original request and the contract. Tick each item. Anything not done goes into `unverified_checks`.
 
 ### Stage 6. Reviewable handoff
-End with this block, filled in honestly:
+End with this block, filled in honestly, saved as `docs/evidence/<slice>/handoff.md` and repeated in the reply:
 
 ```
 tested_commit:        <commit hash that was verified>
@@ -274,7 +282,7 @@ story_and_criteria:   <story + each acceptance criterion, PASS/FAIL>
 definition_of_done:   <checklist with status>
 diff:                 <summary or patch>
 commands_results:     <what was run and key output>
-evidence_paths:       <logs, page-text records, profiles>
+evidence:             <short excerpts per check, or the CI run link>
 simplification:       <what was cleaned up in B1>
 mutation:             <tool or manual, mutants run / killed / survived, equivalent ones with reason>
 idempotency:          <suite run twice result, double-run operations tested>
@@ -291,7 +299,7 @@ next_slices:          <deferred stories and follow-ups>
 
 Rules:
 - `tested_commit` is the exact verified commit. If code changes afterward, verify again and update it.
-- Every PASS points to evidence.
+- Every PASS carries its proof: an excerpt in `handoff.md` or a CI run link.
 - Gaps are never hidden. Unchecked items go in `unverified_checks`, weak spots in `remaining_risks`.
 - Follow the project's own review and merge rules for submission (PR description, ticket, commit message).
 
@@ -311,7 +319,7 @@ Questions:
 
 Move repetitive mechanical work into scripts.
 
-Output:
+Output, appended to `handoff.md`:
 ```
 mistake:        <one sentence>
 fix:            <what changed now>
@@ -457,7 +465,7 @@ Principles:
 
 ## 11. Optional extras (add when the need shows up)
 
-- **Progress log:** a short running list (done, doing, next) that survives context resets in long tasks.
+- **Progress log:** a short running list (done, doing, next) at the end of `plan.md`, so it survives context resets in long tasks.
 - **Independent verifier:** a separate agent that did not write the code runs stage 5, for high-risk changes.
 - **Slice plan for large tasks:** present the order of slices and get approval before stage 3. (The build plan before stage 4 is always required.)
 
@@ -491,7 +499,7 @@ State your assumptions, show a short build plan (how, files, test cases) and wai
 **Resume after a context reset**
 ```
 Follow docs/workflow.md. Read docs/architecture.md and docs/decisions/README.md.
-Continue the task: <describe>. Current stage: <stage>. Progress log: <paste or path>.
+Continue the task: <describe>. Current stage: <stage>. Read docs/evidence/<slice>/plan.md and handoff.md (if it exists).
 ```
 
 **Retrospective only**
@@ -504,7 +512,7 @@ The same mistake happened: <describe>. Propose a guardrail using the ladder.
 
 ## 14. Quick checklist
 
-- [ ] Baseline run and recorded
+- [ ] Baseline run and recorded in `plan.md`
 - [ ] Contract approved
 - [ ] Playbook chosen
 - [ ] Architecture decisions asked, answered, documented
@@ -516,5 +524,5 @@ The same mistake happened: <describe>. Propose a guardrail using the ladder.
 - [ ] B1-B8 done or marked n/a with reason (including backward compatibility)
 - [ ] Outcome PASS, with no checks weakened
 - [ ] Self-audit done
-- [ ] Handoff complete
+- [ ] Handoff complete and saved as `handoff.md`
 - [ ] Retrospective: guardrail added, docs pruned

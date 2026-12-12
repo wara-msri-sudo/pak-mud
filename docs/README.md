@@ -7,4 +7,4 @@
 - [glossary.md](glossary.md): domain words
 - [product/mvp-brief.md](product/mvp-brief.md): what the MVP is for and who it serves
 - [product/research-plan.md](product/research-plan.md): how we check our guesses
-- `evidence/<slice>/`: verification evidence for each slice
+- `evidence/<slice>/`: `plan.md` and `handoff.md` for each slice (older slices also keep raw logs)
